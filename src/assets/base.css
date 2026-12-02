@@ -106,6 +106,9 @@
 
   --safe-area-top: 0px;
   --safe-area-bottom: 0px;
+  /* How much of the phone's safe-area insets the app gives back (native app only, below). */
+  --safe-area-trim-top: 0px;
+  --safe-area-trim-bottom: 0px;
 
   --safe-viewport-height: calc(100vh - var(--safe-area-top) - var(--safe-area-bottom));
   --bottom-floating-button: calc(24px + var(--safe-area-bottom));
@@ -138,9 +141,14 @@
   --radius-card: 0.75rem;
 }
 
+/* Native app: the full insets (≈59px Dynamic Island, 34px home indicator) left the header
+   and footer looking padded. Trim them a little; the header still clears the status bar and
+   the footer icons stay above the home indicator. */
 html.is-app {
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-trim-top: 12px;
+  --safe-area-trim-bottom: 14px;
+  --safe-area-top: max(0px, calc(env(safe-area-inset-top, 0px) - var(--safe-area-trim-top)));
+  --safe-area-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--safe-area-trim-bottom)));
 }
 
 @supports (height: 100svh) {
