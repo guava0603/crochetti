@@ -148,7 +148,7 @@ const rootStyle = computed(() => {
 }
 
 .avatar-circle__img--preset {
-  transform: scale(0.9);
+  transform: scale(0.8);
   transform-origin: center;
 }
 

@@ -356,11 +356,11 @@
       },
       "time_10h": {
         "name": "Steady Hands",
-        "description": "Accumulate 10 hours of recording time."
+        "description": "Accumulate 30 hours of recording time."
       },
       "time_50h": {
         "name": "Time Weaver",
-        "description": "Accumulate 50 hours of recording time."
+        "description": "Accumulate 300 hours of recording time."
       },
       "special_same_project_5_in_day": {
         "name": "Same Project Sprint",
@@ -907,9 +907,6 @@
     "styles": {
       "standard": "Standard",
       "spring": "Spring",
-      "simple": "Simple",
-      "modern": "Modern",
-      "classic": "Classic",
       "ocean": "Ocean",
       "dusk": "Dusk",
       "recap": "Recap"

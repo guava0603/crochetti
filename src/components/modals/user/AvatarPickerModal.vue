@@ -3,6 +3,7 @@
     :show="show"
     :title="titleText"
     max-width="480px"
+    z-level="nested"
     show-save-footer
     :save-disabled="!canSave"
     @close="onCancel"

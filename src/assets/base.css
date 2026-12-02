@@ -133,6 +133,9 @@
   --z-dropdown-menu: calc(var(--z-popover) + 1);
   --z-modal: 1000;
   --z-modal-high: 1100;
+  /* Dialogs opened from a "high" modal (e.g. 選擇大頭照 from 修改個人帳號): above it, below
+     global confirmations ("top"), which must still cover them. */
+  --z-modal-nested: 1150;
   --z-modal-top: 1200;
   --z-toast: 2000;
   --z-toast-high: 2100;

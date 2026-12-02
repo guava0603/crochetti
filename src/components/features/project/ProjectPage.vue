@@ -293,7 +293,7 @@ const PROJECT_ACTION_ICONS = {
   copyLink: '069__hyperlink',
   downloadDesign: '027__download',
   editProject: '083__setting_edit',
-  deleteProject: '017__circle_close'
+  deleteProject: '086__empty'
 }
 
 const projectActionItems = computed(() => {
@@ -399,7 +399,9 @@ const projectSettingsMenuSections = computed(() => {
 
   const sections = [
     { key: 'owner-share', label: '', items: [copy, download] },
-    { key: 'owner-manage', label: '', items: [edit, del] }
+    { key: 'owner-manage', label: '', items: [edit] },
+    // Destructive action on its own (red) card.
+    { key: 'owner-danger', label: '', items: [del] }
   ]
   return sections
 })

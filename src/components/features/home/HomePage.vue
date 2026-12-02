@@ -43,6 +43,7 @@
 
             <UserTabPage
               v-model="activeTab"
+              :peek-vh="25"
               :tabs="profileTabs"
               :user-projects="userProjects"
               :saved-projects="savedProjects"
