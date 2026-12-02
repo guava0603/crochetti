@@ -57,11 +57,12 @@
                     @click="() => handleItemClick(item)"
                   >
                     <span class="more-menu__sheet-item-name">{{ item.label }}</span>
-                    <span v-if="item.icon && !item.danger" class="more-menu__sheet-item-icon" aria-hidden="true">
+                    <!-- Red (danger) rows show their icon too, drawn in white (see CSS). -->
+                    <span v-if="item.icon" class="more-menu__sheet-item-icon" aria-hidden="true">
                       <component :is="item.icon" />
                     </span>
                     <img
-                      v-else-if="item.iconUrl && !item.danger"
+                      v-else-if="item.iconUrl"
                       class="more-menu__sheet-item-img"
                       :src="item.iconUrl"
                       alt=""
@@ -342,26 +343,43 @@ onUnmounted(() => {
   margin: 0 0 0.4rem;
 }
 
+/* A section reads as one big rounded button: one border and background around all its items,
+   which are split only by light inset lines (they stop short of the left / right edges). */
 .more-menu__section-items {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  border: 1px solid rgba(17, 24, 39, 0.10);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+  overflow: hidden;
 }
 
 .more-menu__sheet-item {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.9rem 0.75rem;
-  border: 1px solid rgba(17, 24, 39, 0.10);
-  background: rgba(255, 255, 255, 0.55);
+  border: 0;
+  background: transparent;
   color: var(--color-font-dark);
-  border-radius: 14px;
+  border-radius: 0;
   font-size: 1rem;
   font-weight: 900;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.more-menu__sheet-item + .more-menu__sheet-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0.75rem;
+  right: 0.75rem;
+  border-top: 1px solid rgba(17, 24, 39, 0.08);
+  pointer-events: none;
 }
 
 .more-menu__sheet-item-name {
@@ -387,8 +405,9 @@ onUnmounted(() => {
   height: 20px;
 }
 
-.more-menu__sheet-item:active {
-  transform: translateY(1px);
+/* Pressed row: a light tint (a 1px jump looks odd inside a shared card). */
+.more-menu__sheet-item:active:not(:disabled) {
+  background: rgba(17, 24, 39, 0.05);
 }
 
 .more-menu__sheet-item:disabled {
@@ -399,5 +418,20 @@ onUnmounted(() => {
 .more-menu__sheet-item--danger {
   color: white;
   background-color: var(--color-warning);
+}
+
+.more-menu__sheet-item--danger:active:not(:disabled) {
+  background-color: var(--color-warning);
+  filter: brightness(0.94);
+}
+
+/* Icons on red rows: white, like the label. */
+.more-menu__sheet-item--danger .more-menu__sheet-item-img {
+  filter: brightness(0) invert(1);
+}
+
+/* Between two red rows the line is a soft white instead. */
+.more-menu__sheet-item--danger + .more-menu__sheet-item--danger::before {
+  border-top-color: rgba(255, 255, 255, 0.35);
 }
 </style>

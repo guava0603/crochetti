@@ -343,11 +343,11 @@
         "description": "建立你的第一個設計稿。"
       },
       "projects_5": {
-        "name": "設計稿新手",
+        "name": "設計新星",
         "description": "建立 5 個設計稿。"
       },
       "projects_50": {
-        "name": "設計稿收藏家",
+        "name": "編織高手",
         "description": "建立 50 個設計稿。"
       },
       "time_1h": {
@@ -905,9 +905,6 @@
     "styles": {
       "standard": "標準",
       "spring": "春日",
-      "simple": "簡約",
-      "modern": "現代",
-      "classic": "經典",
       "ocean": "海洋",
       "dusk": "黃昏",
       "recap": "年度回顧"

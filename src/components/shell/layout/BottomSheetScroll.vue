@@ -56,10 +56,11 @@ const props = defineProps({
   snapOnFirstGesture: { type: Boolean, default: true },
 
   /**
-   * Lowest stop, in vh (share of the viewport height): dragging down below the starting height
-   * collapses the sheet to this peek height. 0 turns it off.
+   * Optional lowest stop, in vh (share of the viewport height): dragging down below the starting
+   * height collapses the sheet to this peek height. Off by default (two stops: middle and up);
+   * only the home page turns it on.
    */
-  peekVh: { type: Number, default: 25 },
+  peekVh: { type: Number, default: 0 },
 
   /**
    * Optional prefix to expose live sizing info as global CSS variables.

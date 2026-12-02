@@ -119,7 +119,8 @@ export const ACHIEVEMENT_EVALUATORS = {
     }
 
     completions.sort((a, b) => a.ms - b.ms)
-    const windowMs = 1 * 24 * 60 * 60 * 1000
+    // 5 different designs completed within 5 days (as the description says; the id keeps its old name).
+    const windowMs = 5 * 24 * 60 * 60 * 1000
 
     const countsByProject = new Map()
     let i = 0

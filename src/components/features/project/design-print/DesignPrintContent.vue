@@ -9,6 +9,8 @@
     }"
   >
     <div class="design-print__body">
+      <h1 v-if="showProjectSections && projectName" class="design-print__title">{{ projectName }}</h1>
+
       <section v-if="showProjectSections && showImages" class="capture-block capture-block--images">
         <ExtraImages
           :images="resolvedProjectImages.images"
@@ -18,8 +20,6 @@
           :rounded-corners="resolvedProjectImages.roundedCorners"
         />
       </section>
-
-      <h1 v-if="showProjectSections && projectName" class="design-print__title">{{ projectName }}</h1>
 
       <ProjectMetaSections
         v-if="showProjectSections"

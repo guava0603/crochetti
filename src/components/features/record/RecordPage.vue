@@ -247,6 +247,7 @@ const moreMenuSections = computed(() => {
       {
         action: 'goToProject',
         label: t('record.goToProject'),
+        iconSrc: '002__arrow_right',
         disabled: !projectId.value,
         onSelect: goToProject
       },
@@ -301,12 +302,14 @@ const moreMenuSections = computed(() => {
           {
             action: 'goToProject',
             label: t('record.goToProject'),
+            iconSrc: '002__arrow_right',
             disabled: !projectId.value,
             onSelect: goToProject
           },
           {
             action: 'syncProject',
             label: t('record.syncProject'),
+            iconSrc: '029__cloud_download',
             disabled: !recordData.value || recordLoading.value || !projectId.value,
             onSelect: handleSyncFromProject
           }
@@ -319,6 +322,7 @@ const moreMenuSections = computed(() => {
           {
             action: 'watchResult',
             label: t('record.watchResult'),
+            iconSrc: '087__chart',
             disabled: !recordData.value,
             onSelect: goWatchResult
           }
@@ -350,12 +354,14 @@ const moreMenuSections = computed(() => {
         {
           action: 'watchResult',
           label: t('record.watchResult'),
+          iconSrc: '087__chart',
           disabled: !recordData.value,
           onSelect: goWatchResult
         },
         {
           action: 'goToProject',
           label: t('record.goToProject'),
+          iconSrc: '002__arrow_right',
           disabled: !projectId.value,
           onSelect: goToProject
         },

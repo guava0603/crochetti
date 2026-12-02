@@ -5,6 +5,7 @@
     :max-pct="90"
     :initial-pct="60"
     :snap-on-first-gesture="true"
+    :peek-vh="peekVh"
     :style="{ '--bottom-sheet-max-width': '1200px', '--bottom-sheet-z': '60' }"
   >
     <template #header>
@@ -106,6 +107,11 @@ defineOptions({
 })
 
 const props = defineProps({
+  // Lowest sheet stop in vh (0 = none). The home page passes 25 for a third, "down" stop.
+  peekVh: {
+    type: Number,
+    default: 0
+  },
   modelValue: {
     type: String,
     default: 'design'

@@ -68,7 +68,8 @@ const props = defineProps({
   zLevel: {
     type: String,
     default: 'base',
-    validator: (value) => ['base', 'high', 'top'].includes(value)
+    // base < high < nested (opened from a high modal) < top (global confirmations)
+    validator: (value) => ['base', 'high', 'nested', 'top'].includes(value)
   },
   closeOnOverlay: { type: Boolean, default: true },
   showClose: { type: Boolean, default: true },
@@ -94,6 +95,7 @@ const slots = useSlots()
 
 const overlayClass = computed(() => {
   if (props.zLevel === 'high') return 'modal-overlay--high'
+  if (props.zLevel === 'nested') return 'modal-overlay--nested'
   if (props.zLevel === 'top') return 'modal-overlay--top'
   return null
 })

@@ -6,6 +6,7 @@
       @click.stop
     >
       <ToolbarButton
+        v-if="showPrintSettingsButton"
         background="glass"
         icon-src="083__setting_edit"
         :aria-label="t('print.editSettings')"
@@ -155,6 +156,7 @@ const showSettingsModal = ref(false)
 const printSettings = ref(loadStoredPrintSettings(recordId.value))
 
 const showPrintStylePicker = computed(() => isFeatureEnabled('recordPrintStylePicker'))
+const showPrintSettingsButton = isFeatureEnabled('recordPrintSettingsButton')
 
 const printStyleId = computed({
   get: () => printSettings.value.printStyle,

@@ -68,8 +68,9 @@
                   <p class="component-not-recordable__desc">{{ $t('record.notRecordableDesc') }}</p>
                 </div>
 
+                <!-- Hidden once the component is at 100% (flagged finished, or at its last stitch). -->
                 <button
-                  v-if="item?.is_completed !== true"
+                  v-if="!getComponentIsCompleted(item)"
                   type="button"
                   class="btn-secondary component-finish-button"
                   @click="handleFinishComponentClick(index)"
@@ -122,6 +123,7 @@ import {
   clampCrochetCount,
   findRowWithRepeated,
   getLastEndAtForComponent,
+  getComponentIsCompleted,
   getComponentProgressPercent
 } from '@/utils/recordProgressGenerate.js'
 import CrochetRecordingTable from '@/components/features/crochet-editor/CrochetTable/RecordingTable.vue'
