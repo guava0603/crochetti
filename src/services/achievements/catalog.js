@@ -76,9 +76,9 @@ export const ACHIEVEMENT_CATALOG = Object.freeze([
     nameKey: 'achievement.catalog.time_10h.name',
     descriptionKey: 'achievement.catalog.time_10h.description',
     conditionType: 'total_time',
-    conditionValue: 10 * 60 * 60 * 1000,
+    conditionValue: 30 * 60 * 60 * 1000, // id kept: earned badges are stored by id
     conditionUnit: 'ms',
-    version: 1
+    version: 2
   },
   {
     id: 'time_50h',
@@ -87,9 +87,9 @@ export const ACHIEVEMENT_CATALOG = Object.freeze([
     nameKey: 'achievement.catalog.time_50h.name',
     descriptionKey: 'achievement.catalog.time_50h.description',
     conditionType: 'total_time',
-    conditionValue: 50 * 60 * 60 * 1000,
+    conditionValue: 300 * 60 * 60 * 1000, // id kept: earned badges are stored by id
     conditionUnit: 'ms',
-    version: 1
+    version: 2
   },
 
   // special
@@ -124,7 +124,7 @@ export const ACHIEVEMENT_CATALOG = Object.freeze([
     conditionType: 'custom',
     conditionValue: 1,
     conditionUnit: 'bool',
-    version: 1
+    version: 2
   },
 
   // avatar

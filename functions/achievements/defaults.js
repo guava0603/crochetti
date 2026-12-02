@@ -69,9 +69,9 @@ const DEFAULT_ACHIEVEMENTS = [
     nameKey: 'achievement.catalog.time_10h.name',
     descriptionKey: 'achievement.catalog.time_10h.description',
     conditionType: 'total_time',
-    conditionValue: 36000000,
+    conditionValue: 108000000, // id kept: earned badges are stored by id
     conditionUnit: 'ms',
-    version: 1
+    version: 2
   },
   {
     id: 'time_50h',
@@ -80,9 +80,9 @@ const DEFAULT_ACHIEVEMENTS = [
     nameKey: 'achievement.catalog.time_50h.name',
     descriptionKey: 'achievement.catalog.time_50h.description',
     conditionType: 'total_time',
-    conditionValue: 180000000,
+    conditionValue: 1080000000, // id kept: earned badges are stored by id
     conditionUnit: 'ms',
-    version: 1
+    version: 2
   }
 ]
 
