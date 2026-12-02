@@ -347,9 +347,13 @@ const barText = (bar) => t('workTime.barValue', { label: tickLabel(bar.index), .
   background: rgb(var(--color-icon-add-rgb));
 }
 
+/* Each label is centered under its own bar, so a label wider than the bar spills evenly to both
+   sides instead of running past the right edge (e.g. 30日 in a month). */
 .work-time__tick {
   flex: 1;
   min-width: 0;
+  display: flex;
+  justify-content: center;
   overflow: visible;
   white-space: nowrap;
   font-size: 0.65rem;
