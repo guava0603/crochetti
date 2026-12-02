@@ -152,27 +152,7 @@ function getCaptureTargets() {
   return contentRef.value
 }
 
-const { previewUrls, previewLoading, scheduleRefresh } = usePrintedImagePreview(
-  getCaptureTargets,
-  () => [
-    props.projectData,
-    props.loading,
-    contentRef.value,
-    contentRefs.value,
-    printSettings.value,
-    componentMode.value,
-    componentList.value.length
-  ]
-)
-
-function previewImageAlt(index) {
-  if (componentMode.value === COMPONENT_MODES.separate && componentList.value.length > 1) {
-    const name = String(componentList.value[index]?.name || '').trim()
-    if (name) return t('designPrint.previewAltNamed', { name })
-  }
-  return t('designPrint.previewAlt')
-}
-
+// Declared before the preview below: it reads componentMode as soon as it is set up.
 const sectionVisibility = computed({
   get: () => printSettings.value.sectionVisibility,
   set: (value) => {
@@ -193,6 +173,27 @@ const componentMode = computed({
     printSettings.value = { ...printSettings.value, componentMode: value }
   }
 })
+
+const { previewUrls, previewLoading, scheduleRefresh } = usePrintedImagePreview(
+  getCaptureTargets,
+  () => [
+    props.projectData,
+    props.loading,
+    contentRef.value,
+    contentRefs.value,
+    printSettings.value,
+    componentMode.value,
+    componentList.value.length
+  ]
+)
+
+function previewImageAlt(index) {
+  if (componentMode.value === COMPONENT_MODES.separate && componentList.value.length > 1) {
+    const name = String(componentList.value[index]?.name || '').trim()
+    if (name) return t('designPrint.previewAltNamed', { name })
+  }
+  return t('designPrint.previewAlt')
+}
 
 function reloadPrintSettings() {
   printSettings.value = loadStoredDesignPrintSettings(

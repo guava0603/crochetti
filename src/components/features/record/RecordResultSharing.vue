@@ -252,7 +252,7 @@ defineExpose({
 .sharing-meta__completed {
   margin: 0;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-font-note);
   opacity: 0.5;
   font-variant-numeric: tabular-nums;

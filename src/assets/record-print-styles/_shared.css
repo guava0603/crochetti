@@ -21,7 +21,8 @@
 
 .record-result-sharing[class*='print-style--'] .sharing-meta__completed {
   color: var(--print-completed-color, #6b7280);
-  opacity: 0.9;
+  /* A quiet footnote: lighter than the style's text color. */
+  opacity: 0.6;
 }
 
 .record-result-sharing[class*='print-style--'] .result-title {

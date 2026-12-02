@@ -1,38 +1,25 @@
 /**
- * Central feature toggles for shipping vs in-development UI.
- * Set a flag to `false` before release to hide unfinished features.
- *
- * Optional env override (build-time):
- * - VITE_ENABLE_RECORD_PRINT_STYLES=true|false
+ * Central feature toggles. Flip a flag to `true` to bring a hidden feature back.
  */
 
-const FLAG_DEFAULTS = Object.freeze({
-  /** Bottom style picker on record print page (wallpaper / export themes). */
-  recordPrintStylePicker: import.meta.env.DEV
+/**
+ * Style picker on the record print page (標準 / 春日 / 海洋 / 黃昏 / 年度回顧).
+ * Hidden for now (every export uses the default style); set to `true` to re-open it.
+ */
+export const SHOW_RECORD_PRINT_STYLE_PICKER = false
+
+/**
+ * 編輯設定 button (top right) on the record result card page, which opens the print settings
+ * (sections, extra images, completed time). Hidden for now; set to `true` to re-open it.
+ */
+export const SHOW_RECORD_PRINT_SETTINGS_BUTTON = false
+
+const FLAGS = Object.freeze({
+  recordPrintStylePicker: SHOW_RECORD_PRINT_STYLE_PICKER,
+  recordPrintSettingsButton: SHOW_RECORD_PRINT_SETTINGS_BUTTON
 })
 
-const ENV_FLAG_KEYS = Object.freeze({
-  recordPrintStylePicker: 'VITE_ENABLE_RECORD_PRINT_STYLES'
-})
-
-function readEnvBoolean(envKey) {
-  const raw = import.meta.env?.[envKey]
-  if (raw === undefined || raw === '') return undefined
-  return raw !== 'false' && raw !== '0'
-}
-
-/** @param {keyof typeof FLAG_DEFAULTS} key */
+/** @param {keyof typeof FLAGS} key */
 export function isFeatureEnabled(key) {
-  const envKey = ENV_FLAG_KEYS[key]
-  if (envKey) {
-    const fromEnv = readEnvBoolean(envKey)
-    if (fromEnv !== undefined) return fromEnv
-  }
-  return Boolean(FLAG_DEFAULTS[key])
+  return Boolean(FLAGS[key])
 }
-
-export const FEATURE_FLAGS = Object.freeze({
-  get recordPrintStylePicker() {
-    return isFeatureEnabled('recordPrintStylePicker')
-  }
-})
