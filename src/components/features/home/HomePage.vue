@@ -22,7 +22,7 @@
 
         <template v-else>
           <div class="profile-content">
-            <div class="profile-content-top">
+            <div class="profile-content-top profile-content-top--home">
               <UserDataDisplay
                 :name="profile.name"
                 :avatar="profile.avatar"
@@ -35,8 +35,10 @@
                 v-if="currentUser?.uid"
                 :user-id="String(currentUser.uid)"
                 :is-my-page="true"
-                :title="$t('achievement.sectionTitle')"
+                compact
               />
+
+              <WorkTimeBox :records="userRecords" />
             </div>
 
             <UserTabPage
@@ -100,6 +102,7 @@ import SystemSettingsModal from '@/components/modals/global/SystemSettingsModal.
 import UserTabPage from '@/components/features/user/UserView/TabPage.vue'
 import UserDataDisplay from '@/components/features/user/UserView/UserDataDisplay.vue'
 import AchievementCabinet from '@/components/features/achievements/AchievementCabinet.vue'
+import WorkTimeBox from '@/components/features/home/WorkTimeBox.vue'
 import { useAppBanner } from '@/composables/appBanner'
 
 import { auth } from '@/firebaseConfig'

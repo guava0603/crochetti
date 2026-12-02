@@ -1,6 +1,7 @@
 <template>
-  <section class="cabinet">
-    <div class="cabinet__header">
+  <!-- Compact (home page): no title, just the earned badges; hidden until there is one. -->
+  <section v-if="!compact || visible.length" class="cabinet" :class="{ 'cabinet--compact': compact }">
+    <div v-if="!compact" class="cabinet__header">
       <h3 class="cabinet__title">{{ title }}</h3>
       <div v-if="subtitle" class="cabinet__subtitle">{{ subtitle }}</div>
     </div>
@@ -106,6 +107,11 @@ const props = defineProps({
   maxVisible: {
     type: Number,
     default: 6
+  },
+  // Small badge strip without a title; hidden when nothing is earned.
+  compact: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -385,6 +391,45 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
+}
+
+.cabinet--compact {
+  height: auto;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+}
+
+.cabinet--compact .cabinet__row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0;
+}
+
+.cabinet--compact .cabinet__row {
+  flex: 1;
+  min-width: 0;
+  gap: 7px;
+}
+
+/* 2/3 of the regular badge. */
+.cabinet--compact .cabinet__icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-width: 2px;
+}
+
+.cabinet--compact .cabinet__icon-img {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+}
+
+.cabinet--compact .cabinet__more {
+  position: static;
+  flex: none;
+  padding: 3px 8px;
+  font-size: 0.72rem;
 }
 
 .cabinet__title {

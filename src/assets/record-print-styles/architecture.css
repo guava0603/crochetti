@@ -218,3 +218,25 @@
   padding: 0.9rem 1.1rem;
 }
 
+/* --- recap: hero block with the badge biting into its top, stacked color blocks --- */
+.record-result-sharing.print-arch--recap .top-card.export-healing-card {
+  padding: calc(11.75rem - 3.25rem + 0.75rem) 1.1rem 1.25rem;
+  margin-top: 4rem;
+}
+
+.record-result-sharing.print-arch--recap .top-card.export-healing-card .top-badge {
+  position: absolute;
+  left: 50%;
+  top: -3.25rem;
+  transform: translateX(-50%);
+}
+
+.record-result-sharing.print-arch--recap .result-body--sharing .rest-grid {
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+.record-result-sharing.print-arch--recap .rest-card.export-healing-card {
+  padding: 1rem;
+}
+

@@ -301,6 +301,27 @@
       "s2kp": "s2kp"
     }
   },
+  "workTime": {
+    "title": "編織時數",
+    "unitsAria": "時間範圍",
+    "units": { "day": "日", "week": "週", "month": "月", "year": "年" },
+    "summaryCurrent": "{period}已工作{value}{unit}",
+    "summaryPast": "{period}共工作{value}{unit}",
+    "period": {
+      "today": "今天",
+      "date": "{m}月{d}日",
+      "week": "第{n}週",
+      "month": "{m}月",
+      "thisYear": "本年",
+      "year": "{y}年"
+    },
+    "durationUnits": { "hour": "小時", "minute": "分", "second": "秒" },
+    "hourLabel": "{n}時",
+    "weekdays": ["一", "二", "三", "四", "五", "六", "日"],
+    "dayLabel": "{n}日",
+    "monthLabel": "{n}月",
+    "barValue": "{label}：{value}{unit}"
+  },
   "achievement": {
     "toast": {
       "kicker": "獲得新成就"
@@ -308,7 +329,6 @@
     "checkNow": "檢查新成就",
     "checkNowNone": "沒有新的成就。",
     "checkNowFound": "獲得 {n} 個新成就！",
-    "sectionTitle": "成就",
     "empty": "目前尚無成就",
     "categories": {
       "projects": "設計稿",
@@ -888,7 +908,8 @@
       "modern": "現代",
       "classic": "經典",
       "ocean": "海洋",
-      "dusk": "黃昏"
+      "dusk": "黃昏",
+      "recap": "年度回顧"
     },
     "sections": {
       "projectTitle": "設計名稱",
@@ -929,7 +950,6 @@
   },
   "recordResult": {
     "shareOrDownload": "分享／下載",
-    "sharingCompletedAt": "完成於 {time}",
     "addRecordFeedbackTitle": "更新成果",
     "imagesLabel": "照片（最多 3 張）",
     "thoughtLabel": "心得",
@@ -1167,8 +1187,8 @@
     },
     "errors": {
       "loginRequired": "必須先登入才能新增設計稿",
-      "createFailed": "建立設計稿失敗：{message}",
-      "draftSaveFailed": "儲存草稿失敗：{message}"
+      "createFailed": "儲存失敗，請重新嘗試一次，或先儲存草稿、稍後再嘗試一次",
+      "draftSaveFailed": "儲存草稿失敗，請稍後再嘗試一次"
     },
     "info": {
       "projectNameLabel": "織品名稱",

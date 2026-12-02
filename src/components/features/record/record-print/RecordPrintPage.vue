@@ -110,6 +110,7 @@ import { isFeatureEnabled } from '@/constants/featureFlags'
 import RecordPrintSettingsModal from '@/components/modals/record/RecordPrintSettingsModal.vue'
 import { provideRecordContext } from '@/composables/recordContext'
 import { useAppBanner } from '@/composables/appBanner'
+import { openError } from '@/services/ui/notice'
 import {
   getRecordSourceImageUrls,
   loadStoredPrintSettings,
@@ -330,6 +331,7 @@ async function shareImage() {
     })
   } catch (error) {
     console.warn('RecordPrintPage: share image failed', error)
+    openError({ title: t('common.error'), message: t('project.downloadDesignPage.exportFailed') })
   } finally {
     sharing.value = false
   }

@@ -10,8 +10,8 @@ import {
 describe('recordPrintCompletedTime', () => {
   const sampleMs = new Date('2026-05-20T13:30:45.000Z').getTime()
 
-  it('defaults precision to minute', () => {
-    expect(normalizeCompletedTimeSettings(null).precision).toBe('minute')
+  it('defaults precision to day', () => {
+    expect(normalizeCompletedTimeSettings(null).precision).toBe('day')
   })
 
   it('maps slider index to precision units', () => {

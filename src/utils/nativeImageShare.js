@@ -72,10 +72,13 @@ export async function sharePngBlobsViaNative({ items = [], shareTitle } = {}) {
       const path = uniqueExportPath(filename, i)
       const data = await blobToBase64(blob)
 
+      // `recursive` creates the export folder on first use; without it iOS rejects the write
+      // ("Missing parent directory") and the share sheet never opens.
       await Filesystem.writeFile({
         path,
         data,
-        directory: Directory.Cache
+        directory: Directory.Cache,
+        recursive: true
       })
 
       written.push({ path, directory: Directory.Cache })

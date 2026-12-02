@@ -1,6 +1,7 @@
 <template>
   <div class="crochet-list-wrapper">
-    <div class="crochet-list">
+    <!-- iOS starts a text selection on long press; stop it so the hold can ask for a count. -->
+    <div class="crochet-list" @selectstart.prevent>
       <button
         v-for="crochet in stitchesBeforeUser"
         :key="getStitchId(crochet)"
@@ -14,6 +15,7 @@
         <img
           v-if="supportsIcons && getStitchIconUrl(crochet)"
           class="crochet-icon"
+          draggable="false"
           :src="getStitchIconUrl(crochet)"
           :alt="getStitchLabel(crochet)"
         />
@@ -46,6 +48,7 @@
         <img
           v-if="supportsIcons && getStitchIconUrl(crochet)"
           class="crochet-icon"
+          draggable="false"
           :src="getStitchIconUrl(crochet)"
           :alt="getStitchLabel(crochet)"
         />
@@ -408,6 +411,8 @@ const longPressHandlers = (stitchId) => ({
     longPressTimer = setTimeout(() => {
       longPressTimer = 0
       longPressFired = true
+      // Drop any selection the OS managed to start while the finger was down.
+      window.getSelection?.()?.removeAllRanges?.()
       const payload = resolveStitchPayload(stitchId)
       if (payload) emit('stitch-long-press', payload)
     }, LONG_PRESS_MS)
@@ -556,6 +561,16 @@ const getStitchLabel = (stitch) => {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* iOS WebKit selects the label / icon inside the button on long press (and then cancels the
+   pointer, which stops the hold). Make the button itself the only touch target. */
+.crochet-button * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 /* Side panel buttons behave like a vertical button-group */
