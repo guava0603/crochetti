@@ -315,6 +315,7 @@
       "thisYear": "this year",
       "year": "in {y}"
     },
+    "axisUnits": { "hour": "{n}h", "minute": "{n}m", "second": "{n}s" },
     "durationUnits": { "hour": "hr", "minute": "min", "second": "sec" },
     "hourLabel": "{n}:00",
     "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],

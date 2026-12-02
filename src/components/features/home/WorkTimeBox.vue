@@ -17,21 +17,51 @@
       <span>{{ summaryText }}</span>
     </div>
 
-    <div class="work-time__chart" @pointerleave="activeIndex = null">
-      <div class="work-time__bars" role="list">
-        <div
-          v-for="bar in stats.buckets"
-          :key="bar.index"
-          class="work-time__bar-slot"
-          :class="{ 'is-active': bar.index === activeIndex, 'is-future': isFutureBar(bar) }"
-          role="listitem"
-          :aria-label="isFutureBar(bar) ? undefined : barText(bar)"
-          @pointerenter="activeIndex = isFutureBar(bar) ? null : bar.index"
-          @click="handleBarClick(bar)"
-        >
-          <div class="work-time__bar" :style="{ height: barHeight(bar) }" />
+    <!-- Grid: 刻度 labels | bars, then an empty cell | the x-axis labels.
+         No time in this period: no 刻度 column at all, the bars take the full width. -->
+    <div
+      class="work-time__chart"
+      :class="{ 'work-time__chart--no-axis': !hasAxis }"
+      @pointerleave="activeIndex = null"
+    >
+      <div v-if="hasAxis" class="work-time__y-axis" aria-hidden="true">
+        <!-- Invisible copies of the labels give the column the width of the longest one. -->
+        <span class="work-time__y-sizer">
+          <span v-for="tick in axis.ticks" :key="tick">{{ axisLabel(tick) }}</span>
+        </span>
+        <span
+          v-for="tick in axis.ticks"
+          :key="tick"
+          class="work-time__y-label"
+          :style="{ bottom: tickPosition(tick) }"
+        >{{ axisLabel(tick) }}</span>
+      </div>
+
+      <div class="work-time__plot">
+        <span
+          v-for="tick in axis.ticks.slice(1)"
+          :key="tick"
+          class="work-time__gridline"
+          :style="{ bottom: tickPosition(tick) }"
+          aria-hidden="true"
+        />
+        <div class="work-time__bars" role="list">
+          <div
+            v-for="bar in stats.buckets"
+            :key="bar.index"
+            class="work-time__bar-slot"
+            :class="{ 'is-active': bar.index === activeIndex, 'is-future': isFutureBar(bar) }"
+            role="listitem"
+            :aria-label="isFutureBar(bar) ? undefined : barText(bar)"
+            @pointerenter="activeIndex = isFutureBar(bar) ? null : bar.index"
+            @click="handleBarClick(bar)"
+          >
+            <div class="work-time__bar" :style="{ height: barHeight(bar) }" />
+          </div>
         </div>
       </div>
+
+      <span v-if="hasAxis" aria-hidden="true" />
       <div class="work-time__axis">
         <span
           v-for="bar in stats.buckets"
@@ -50,8 +80,10 @@ import SelectionButtonGroup from '@/components/shared/selection/ButtonGroup.vue'
 import {
   WORK_TIME_CHILD_UNIT,
   WORK_TIME_UNITS,
+  formatAxisTick,
   formatWorkDuration,
   getWeekOfYear,
+  getWorkTimeAxis,
   isCurrentPeriod,
   pickDefaultWorkTimeUnit,
   sumWorkTime
@@ -147,10 +179,19 @@ const summaryText = computed(() => {
   return t(key, { period: periodLabel.value, ...durationText(stats.value.totalMs) })
 })
 
-const maxMs = computed(() => Math.max(0, ...stats.value.buckets.map((b) => b.ms)))
+// 刻度: round steps (e.g. 0 / 15分 / 30分 / 45分); the bars are scaled to the top tick.
+const axis = computed(() => getWorkTimeAxis(Math.max(0, ...stats.value.buckets.map((b) => b.ms))))
+const hasAxis = computed(() => axis.value.ticks.length > 0)
+const tickPosition = (ms) => `${axis.value.maxMs > 0 ? (ms / axis.value.maxMs) * 100 : 0}%`
+const axisLabel = (ms) => {
+  if (ms === 0) return '0'
+  const { value, unit } = formatAxisTick(ms)
+  return t(`workTime.axisUnits.${unit}`, { n: value })
+}
+
 // Empty buckets keep a 2px stub so the baseline reads as a chart.
-const barHeight = (bar) => (bar.ms > 0 && maxMs.value > 0
-  ? `max(3px, ${(bar.ms / maxMs.value) * 100}%)`
+const barHeight = (bar) => (bar.ms > 0 && axis.value.maxMs > 0
+  ? `max(3px, ${(bar.ms / axis.value.maxMs) * 100}%)`
   : '2px')
 
 const tickLabel = (index) => {
@@ -214,9 +255,57 @@ const barText = (bar) => t('workTime.barValue', { label: tickLabel(bar.index), .
 }
 
 .work-time__chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.4rem;
+  row-gap: 0.25rem;
+}
+
+.work-time__chart--no-axis {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 刻度 labels, each centered on its gridline. */
+.work-time__y-axis {
+  position: relative;
+  height: 5rem;
+}
+
+.work-time__y-sizer {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.work-time__y-sizer,
+.work-time__y-label {
+  font-size: 0.6rem;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-time__y-label {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  color: var(--color-font-note);
+}
+
+.work-time__plot {
+  position: relative;
+  height: 5rem;
+}
+
+.work-time__gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed var(--color-border);
+  pointer-events: none;
 }
 
 .work-time__bars,
@@ -226,7 +315,8 @@ const barText = (bar) => t('workTime.barValue', { label: tickLabel(bar.index), .
 }
 
 .work-time__bars {
-  height: 5rem;
+  position: relative;
+  height: 100%;
   align-items: flex-end;
   border-bottom: 1px solid var(--color-border);
 }

@@ -117,3 +117,36 @@ export function getWeekOfYear(ms) {
 /** Tapping a bar opens the period one level down: a month of the year, a day of a week / month. */
 export const WORK_TIME_CHILD_UNIT = Object.freeze({ year: 'month', month: 'day', week: 'day' })
 
+
+const MINUTE_MS = 60000
+const HOUR_MS = 3600000
+// Round steps for the 刻度 (y axis), smallest first.
+const AXIS_STEPS_MS = [
+  10000, 30000,
+  MINUTE_MS, 2 * MINUTE_MS, 5 * MINUTE_MS, 10 * MINUTE_MS, 15 * MINUTE_MS, 30 * MINUTE_MS,
+  HOUR_MS, 2 * HOUR_MS, 3 * HOUR_MS, 6 * HOUR_MS, 12 * HOUR_MS, 24 * HOUR_MS,
+  48 * HOUR_MS, 100 * HOUR_MS, 200 * HOUR_MS, 500 * HOUR_MS
+]
+const MAX_AXIS_STEPS = 4
+
+/**
+ * 刻度 for the bar chart: a round step so the tallest bar fits in at most 4 steps.
+ * @returns {{ maxMs:number, ticks:number[] }} ticks from 0 up to maxMs; empty when maxMs is 0.
+ */
+export function getWorkTimeAxis(largestMs) {
+  const largest = Math.max(0, Number(largestMs) || 0)
+  if (largest <= 0) return { maxMs: 0, ticks: [] }
+  const step = AXIS_STEPS_MS.find((s) => largest / s <= MAX_AXIS_STEPS)
+    ?? AXIS_STEPS_MS[AXIS_STEPS_MS.length - 1] * Math.ceil(largest / (AXIS_STEPS_MS[AXIS_STEPS_MS.length - 1] * MAX_AXIS_STEPS))
+  const count = Math.max(1, Math.ceil(largest / step))
+  return { maxMs: count * step, ticks: Array.from({ length: count + 1 }, (_, i) => i * step) }
+}
+
+/** A 刻度 value as a whole hour / minute / second: `{ value, unit }`. */
+export function formatAxisTick(ms) {
+  const safe = Math.max(0, Number(ms) || 0)
+  if (safe >= HOUR_MS && safe % HOUR_MS === 0) return { value: safe / HOUR_MS, unit: 'hour' }
+  if (safe >= MINUTE_MS && safe % MINUTE_MS === 0) return { value: safe / MINUTE_MS, unit: 'minute' }
+  if (safe >= HOUR_MS) return { value: Math.round(safe / 360000) / 10, unit: 'hour' }
+  return { value: Math.round(safe / 1000), unit: 'second' }
+}

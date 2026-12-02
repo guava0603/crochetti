@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import {
+  formatAxisTick,
   formatWorkDuration,
   getPeriodBuckets,
   getWeekOfYear,
+  getWorkTimeAxis,
   isCurrentPeriod,
   pickDefaultWorkTimeUnit,
   sumWorkTime,
@@ -103,5 +105,24 @@ describe('getWeekOfYear', () => {
     expect(getWeekOfYear(at(2026, 1, 4))).toBe(1) // Sunday
     expect(getWeekOfYear(at(2026, 1, 5))).toBe(2) // Monday
     expect(getWeekOfYear(NOW)).toBe(48)
+  })
+})
+
+describe('getWorkTimeAxis', () => {
+  it('picks a round step so the tallest bar fits in at most 4 steps', () => {
+    expect(getWorkTimeAxis(0)).toEqual({ maxMs: 0, ticks: [] })
+    expect(getWorkTimeAxis(45 * 60000)).toEqual({ maxMs: 45 * 60000, ticks: [0, 15 * 60000, 30 * 60000, 45 * 60000] })
+    expect(getWorkTimeAxis(2.5 * HOUR).ticks).toEqual([0, HOUR, 2 * HOUR, 3 * HOUR])
+    expect(getWorkTimeAxis(20 * HOUR).ticks).toEqual([0, 6 * HOUR, 12 * HOUR, 18 * HOUR, 24 * HOUR])
+    expect(getWorkTimeAxis(40000).ticks).toEqual([0, 10000, 20000, 30000, 40000])
+  })
+})
+
+describe('formatAxisTick', () => {
+  it('labels ticks in whole hours, minutes or seconds', () => {
+    expect(formatAxisTick(2 * HOUR)).toEqual({ value: 2, unit: 'hour' })
+    expect(formatAxisTick(30 * 60000)).toEqual({ value: 30, unit: 'minute' })
+    expect(formatAxisTick(10000)).toEqual({ value: 10, unit: 'second' })
+    expect(formatAxisTick(0)).toEqual({ value: 0, unit: 'second' })
   })
 })

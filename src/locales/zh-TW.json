@@ -315,6 +315,7 @@
       "thisYear": "本年",
       "year": "{y}年"
     },
+    "axisUnits": { "hour": "{n}小時", "minute": "{n}分", "second": "{n}秒" },
     "durationUnits": { "hour": "小時", "minute": "分", "second": "秒" },
     "hourLabel": "{n}時",
     "weekdays": ["一", "二", "三", "四", "五", "六", "日"],
