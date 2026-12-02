@@ -9,6 +9,7 @@ import ModernPrintBackdrop from '@/components/features/record/record-print/backd
 import ClassicPrintBackdrop from '@/components/features/record/record-print/backdrops/ClassicPrintBackdrop.vue'
 import OceanPrintBackdrop from '@/components/features/record/record-print/backdrops/OceanPrintBackdrop.vue'
 import DuskPrintBackdrop from '@/components/features/record/record-print/backdrops/DuskPrintBackdrop.vue'
+import RecapPrintBackdrop from '@/components/features/record/record-print/backdrops/RecapPrintBackdrop.vue'
 
 const props = defineProps({
   styleId: { type: String, default: 'warm' }
@@ -19,7 +20,8 @@ const BACKDROP_BY_STYLE = {
   modern: ModernPrintBackdrop,
   classic: ClassicPrintBackdrop,
   ocean: OceanPrintBackdrop,
-  dusk: DuskPrintBackdrop
+  dusk: DuskPrintBackdrop,
+  recap: RecapPrintBackdrop
 }
 
 const backdropComponent = computed(() => BACKDROP_BY_STYLE[props.styleId] || null)

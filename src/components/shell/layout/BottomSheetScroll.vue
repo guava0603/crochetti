@@ -56,6 +56,12 @@ const props = defineProps({
   snapOnFirstGesture: { type: Boolean, default: true },
 
   /**
+   * Lowest stop, in vh (share of the viewport height): dragging down below the starting height
+   * collapses the sheet to this peek height. 0 turns it off.
+   */
+  peekVh: { type: Number, default: 25 },
+
+  /**
    * Optional prefix to expose live sizing info as global CSS variables.
    * Example: cssVarPrefix="project" ->
    *   --project-bottom-sheet-height: <px>
@@ -97,6 +103,18 @@ const effectiveMinPct = computed(() => {
 
 const effectiveMaxPct = computed(() => maxPctProp.value)
 
+// Peek stop (peekVh of the viewport) as a share of the sheet container. Only used when it is
+// below the regular minimum.
+const peekPct = computed(() => {
+  const vh = Number(props.peekVh)
+  if (!Number.isFinite(vh) || vh <= 0) return null
+  const pct = (viewportHeightPx() * vh) / 100 / Math.max(1, containerHeightPx.value) * 100
+  return pct < effectiveMinPct.value - 0.5 ? pct : null
+})
+
+// The lowest the sheet can go: the peek stop when there is one.
+const lowestPct = computed(() => peekPct.value ?? effectiveMinPct.value)
+
 function midpointVh() {
   return (effectiveMinPct.value + effectiveMaxPct.value) / 2
 }
@@ -107,6 +125,52 @@ function snapToMin() {
 
 function snapToMax() {
   currentPct.value = effectiveMaxPct.value
+}
+
+// Binary snap: one stop per gesture, peek ↔ min ↔ max.
+let steppedThisGesture = false
+function snapOneStop(deltaY) {
+  if (steppedThisGesture || !deltaY) return
+  const stops = [peekPct.value, effectiveMinPct.value, effectiveMaxPct.value].filter((v) => v != null)
+  const cur = currentPct.value
+  const next = deltaY > 0
+    ? stops.find((v) => v > cur + 0.01)
+    : [...stops].reverse().find((v) => v < cur - 0.01)
+  if (next == null) return
+  currentPct.value = next
+  steppedThisGesture = true
+}
+
+// Free drag: the sheet follows the finger / mouse, then on release moves exactly one stop
+// (down ↔ middle ↔ up) in the drag direction, counted from the stop the drag started on.
+// A drag past the last stop stays there.
+let gestureStartPct = null
+const SETTLE_MIN_MOVE_PCT = 1
+
+function beginGesture() {
+  gestureStartPct = currentPct.value
+}
+
+function nearestStop(stops, pct) {
+  return stops.reduce((best, v) => (Math.abs(v - pct) < Math.abs(best - pct) ? v : best), stops[0])
+}
+
+function settleAfterGesture() {
+  steppedThisGesture = false
+  const startPct = gestureStartPct
+  gestureStartPct = null
+  if (props.binarySnap || startPct == null) return
+
+  const stops = [peekPct.value, effectiveMinPct.value, effectiveMaxPct.value].filter((v) => v != null)
+  const from = nearestStop(stops, startPct)
+  const moved = currentPct.value - startPct
+  if (Math.abs(moved) < SETTLE_MIN_MOVE_PCT) {
+    currentPct.value = from
+    return
+  }
+  const i = stops.indexOf(from)
+  const next = moved > 0 ? stops[Math.min(stops.length - 1, i + 1)] : stops[Math.max(0, i - 1)]
+  currentPct.value = next
 }
 
 function snapToNearestEndpoint() {
@@ -133,10 +197,13 @@ function getInitialSheetPct() {
 }
 
 const currentPct = ref(getInitialSheetPct())
+const containerHeightPx = ref(1)
 
 watch(
   () => [props.minPct, props.maxPct, props.initialPct, props.minVh, props.maxVh, props.initialVh],
   () => {
+    const atPeek = peekPct.value != null && currentPct.value < effectiveMinPct.value - 0.01
+    if (atPeek) return
     currentPct.value = clampNumber(currentPct.value, effectiveMinPct.value, effectiveMaxPct.value)
     if (props.binarySnap) snapToNearestEndpoint()
   }
@@ -153,7 +220,7 @@ const sheetRef = ref(null)
 const scrollEl = ref(null)
 const gestureEl = ref(null)
 
-const isCollapsed = computed(() => currentPct.value <= effectiveMinPct.value + 0.01)
+const isCollapsed = computed(() => currentPct.value <= lowestPct.value + 0.01)
 const isExpanded = computed(() => currentPct.value >= effectiveMaxPct.value - 0.01)
 
 // While not fully expanded, keep content from scrolling; wheel/touch should resize the sheet.
@@ -194,8 +261,6 @@ function resolveCssVarPx(varName) {
     return 0
   }
 }
-
-const containerHeightPx = ref(1)
 
 function exposedVarName(suffix) {
   const prefix = String(props.cssVarPrefix || '').trim()
@@ -255,7 +320,7 @@ function applySheetDeltaPx(deltaPx) {
   const base = containerHeightPx.value
   const pct = base > 0 ? (px / base) * 100 : 0
   if (!Number.isFinite(pct) || pct === 0) return
-  currentPct.value = clampNumber(currentPct.value + pct, effectiveMinPct.value, effectiveMaxPct.value)
+  currentPct.value = clampNumber(currentPct.value + pct, lowestPct.value, effectiveMaxPct.value)
 }
 
 function sheetAtTop() {
@@ -286,6 +351,7 @@ function lockWheelUntilIdle(idleMs = 160) {
   wheelUnlockTimer = window.setTimeout(() => {
     wheelLocked.value = false
     wheelUnlockTimer = null
+    settleAfterGesture()
   }, idleMs)
 }
 
@@ -299,6 +365,8 @@ function handleWheel(e) {
   if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 0) return
 
   if (!props.snapOnFirstGesture) return
+
+  if (!wheelLocked.value) beginGesture()
 
   // While a single wheel gesture is ongoing, keep consuming events so content doesn't scroll.
   if (wheelLocked.value) {
@@ -325,21 +393,17 @@ function handleWheel(e) {
   if (!isExpanded.value) {
     preventDefaultIfCancelable(e)
     if (scrollEl.value) scrollEl.value.scrollTop = 0
-    if (props.binarySnap) {
-      if (deltaY > 0) snapToMax()
-      else if (deltaY < 0) snapToMin()
-    } else {
-      applySheetDeltaPx(deltaY)
-    }
+    if (props.binarySnap) snapOneStop(deltaY)
+    else applySheetDeltaPx(deltaY)
     lockWheelUntilIdle()
     return
   }
 
   // When fully expanded, allow inner scrolling; but at top, wheel-up collapses smoothly.
-  if (sheetAtTop() && deltaY < 0 && currentPct.value > effectiveMinPct.value) {
+  if (sheetAtTop() && deltaY < 0 && currentPct.value > lowestPct.value) {
     preventDefaultIfCancelable(e)
     if (scrollEl.value) scrollEl.value.scrollTop = 0
-    if (props.binarySnap) snapToMin()
+    if (props.binarySnap) snapOneStop(deltaY)
     else applySheetDeltaPx(deltaY)
     lockWheelUntilIdle()
   }
@@ -355,17 +419,22 @@ const touchLocked = ref(false)
 const isResizing = computed(() => wheelLocked.value || touchLocked.value)
 
 function handleTouchStart(e) {
-  const x = e?.touches?.[0]?.clientX
-  const y = e?.touches?.[0]?.clientY
+  startDrag(e?.touches?.[0]?.clientX, e?.touches?.[0]?.clientY)
+}
+
+function startDrag(x, y) {
   lastTouchX = typeof x === 'number' ? x : null
   lastTouchY = typeof y === 'number' ? y : null
   touchStartX = lastTouchX
   touchStartY = lastTouchY
   touchAxis = null
   touchLocked.value = false
+  steppedThisGesture = false
+  beginGesture()
 }
 
 function handleTouchEnd() {
+  if (touchLocked.value) settleAfterGesture()
   lastTouchY = null
   lastTouchX = null
   touchStartX = null
@@ -375,10 +444,13 @@ function handleTouchEnd() {
 }
 
 function handleTouchMove(e) {
+  moveDrag(e?.touches?.[0]?.clientX, e?.touches?.[0]?.clientY, e)
+}
+
+// Shared by touch and mouse drags. `e` is only used to stop the page from scrolling.
+function moveDrag(x, y, e) {
   if (!props.snapOnFirstGesture) return
 
-  const x = e?.touches?.[0]?.clientX
-  const y = e?.touches?.[0]?.clientY
   if (typeof y !== 'number' || typeof lastTouchY !== 'number') return
   if (typeof x !== 'number' || typeof lastTouchX !== 'number') return
 
@@ -414,24 +486,70 @@ function handleTouchMove(e) {
   if (!isExpanded.value || touchLocked.value) {
     preventDefaultIfCancelable(e)
     if (scrollEl.value) scrollEl.value.scrollTop = 0
-    if (props.binarySnap) {
-      if (deltaY > 0) snapToMax()
-      else if (deltaY < 0) snapToMin()
-    } else {
-      applySheetDeltaPx(deltaY)
-    }
+    if (props.binarySnap) snapOneStop(deltaY)
+    else applySheetDeltaPx(deltaY)
     touchLocked.value = true
     return
   }
 
   // Fully expanded: at top, pulling down collapses smoothly.
-  if (sheetAtTop() && deltaY < 0 && currentPct.value > effectiveMinPct.value) {
+  if (sheetAtTop() && deltaY < 0 && currentPct.value > lowestPct.value) {
     preventDefaultIfCancelable(e)
     if (scrollEl.value) scrollEl.value.scrollTop = 0
-    if (props.binarySnap) snapToMin()
+    if (props.binarySnap) snapOneStop(deltaY)
     else applySheetDeltaPx(deltaY)
     touchLocked.value = true
   }
+}
+
+// Mouse drag (desktop web): press anywhere on the sheet and drag, like a finger.
+// Touch and pen keep using the touch events above.
+let mouseDragging = false
+let mouseDragMoved = false
+
+function isInteractiveTarget(target) {
+  return Boolean(target?.closest?.('input, textarea, select, [contenteditable="true"]'))
+}
+
+function handleMouseDown(e) {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || isInteractiveTarget(e.target)) return
+  mouseDragging = true
+  mouseDragMoved = false
+  startDrag(e.clientX, e.clientY)
+  window.addEventListener('pointermove', handleMouseMove)
+  window.addEventListener('pointerup', handleMouseUp)
+  window.addEventListener('pointercancel', handleMouseUp)
+}
+
+function handleMouseMove(e) {
+  if (!mouseDragging) return
+  moveDrag(e.clientX, e.clientY, e)
+  if (touchLocked.value) {
+    mouseDragMoved = true
+    // No text selection while dragging the sheet.
+    window.getSelection?.()?.removeAllRanges?.()
+  }
+}
+
+function stopMouseListeners() {
+  window.removeEventListener('pointermove', handleMouseMove)
+  window.removeEventListener('pointerup', handleMouseUp)
+  window.removeEventListener('pointercancel', handleMouseUp)
+}
+
+function handleMouseUp() {
+  if (!mouseDragging) return
+  mouseDragging = false
+  stopMouseListeners()
+  handleTouchEnd()
+}
+
+// A drag that resized the sheet must not also click the card it started on.
+function handleClickCapture(e) {
+  if (!mouseDragMoved) return
+  mouseDragMoved = false
+  e.stopPropagation()
+  e.preventDefault()
 }
 
 function addGestureListeners() {
@@ -443,6 +561,8 @@ function addGestureListeners() {
   el.addEventListener('touchmove', handleTouchMove, { passive: false })
   el.addEventListener('touchend', handleTouchEnd, { passive: true })
   el.addEventListener('touchcancel', handleTouchEnd, { passive: true })
+  el.addEventListener('pointerdown', handleMouseDown)
+  el.addEventListener('click', handleClickCapture, true)
 }
 
 function removeGestureListeners() {
@@ -454,6 +574,9 @@ function removeGestureListeners() {
   el.removeEventListener('touchmove', handleTouchMove)
   el.removeEventListener('touchend', handleTouchEnd)
   el.removeEventListener('touchcancel', handleTouchEnd)
+  el.removeEventListener('pointerdown', handleMouseDown)
+  el.removeEventListener('click', handleClickCapture, true)
+  stopMouseListeners()
 }
 
 function addViewportListeners() {
@@ -512,6 +635,9 @@ onBeforeUnmount(() => {
 
 .bottom-sheet--resizing {
   transition: none;
+  /* Mouse drags: no text selection or image dragging while resizing. */
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 

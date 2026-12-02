@@ -1,0 +1,109 @@
+/* 年度回顧 (Recap): dark canvas, color-block cards, heavy type. Tokens: recordPrintStyles/recap.js */
+
+.record-result-sharing.print-style--recap {
+  position: relative;
+  overflow: hidden;
+}
+
+.record-result-sharing.print-style--recap > :not(.print-style-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+.record-result-sharing.print-style--recap.printed-domain {
+  background: transparent !important;
+}
+
+/* Heavy, tight headline type. */
+.record-result-sharing.print-style--recap .sharing-meta__title {
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.record-result-sharing.print-style--recap .sharing-meta__completed {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.record-result-sharing.print-style--recap .result-title {
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+/* The total time: a lime marker block with ink text. */
+.record-result-sharing.print-style--recap .summary-line > .summary-highlight {
+  color: #0f0f14;
+  font-weight: 900;
+  background-image: linear-gradient(#d6ff3f, #d6ff3f);
+  border-radius: 0.3em;
+}
+
+/* No dashed inner frames: the blocks are flat color. */
+.record-result-sharing.print-style--recap .export-healing-card .card-inner-frame {
+  display: none;
+}
+
+/* Black badge with a pink ring, so it reads on both the canvas and the lime card. */
+.record-result-sharing.print-style--recap .top-badge__title {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.record-result-sharing.print-style--recap .top-badge__sub {
+  font-weight: 800;
+}
+
+/* Every stat card gets its own color block, in a fixed order. */
+.record-result-sharing.print-style--recap .rest-grid > .rest-card.export-healing-card:nth-child(4n + 1) {
+  background: #ff7ab8 !important;
+  background-color: #ff7ab8 !important;
+}
+
+.record-result-sharing.print-style--recap .rest-grid > .rest-card.export-healing-card:nth-child(4n + 2) {
+  background: #7cc4ff !important;
+  background-color: #7cc4ff !important;
+}
+
+.record-result-sharing.print-style--recap .rest-grid > .rest-card.export-healing-card:nth-child(4n + 3) {
+  background: #ffa24c !important;
+  background-color: #ffa24c !important;
+}
+
+.record-result-sharing.print-style--recap .rest-grid > .rest-card.export-healing-card:nth-child(4n + 4) {
+  background: #c4a7ff !important;
+  background-color: #c4a7ff !important;
+}
+
+.record-result-sharing.print-style--recap .extra-note-card.export-healing-card {
+  background: #f4f1ea !important;
+  background-color: #f4f1ea !important;
+}
+
+.record-result-sharing.print-style--recap .rest-card-title {
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.record-result-sharing.print-style--recap .bar-chart__row-title,
+.record-result-sharing.print-style--recap .bar-chart__row-value {
+  font-weight: 800;
+}
+
+/* The bar values sit on colored cards too: ink, not the canvas grey. */
+.record-result-sharing.print-style--recap .export-healing-card .bar-chart__row-value {
+  color: rgba(15, 15, 20, 0.72);
+}
+
+/* Small rings on the stat cards: ink on the card color (CSS beats the SVG stroke attrs). */
+.record-result-sharing.print-style--recap .rest-card .progress-ring__track {
+  stroke: rgba(15, 15, 20, 0.18);
+}
+
+.record-result-sharing.print-style--recap .rest-card .progress-ring__progress {
+  stroke: #0f0f14;
+}
+

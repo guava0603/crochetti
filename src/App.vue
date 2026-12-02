@@ -55,9 +55,9 @@ const footerType = computed(() => {
   - Fixed banner/footer heights so page body is stable even if a route doesn't render its own.
 */
 .app-shell {
-  /* Use shared safe-area tokens everywhere. */
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  /* Use shared safe-area tokens everywhere (trimmed in the native app, see base.css). */
+  --safe-area-top: max(0px, calc(env(safe-area-inset-top, 0px) - var(--safe-area-trim-top, 0px)));
+  --safe-area-bottom: max(0px, calc(env(safe-area-inset-bottom, 0px) - var(--safe-area-trim-bottom, 0px)));
   /* Back-compat aliases used by some components. */
   --safe-top: var(--safe-area-top);
   --safe-bottom: var(--safe-area-bottom);

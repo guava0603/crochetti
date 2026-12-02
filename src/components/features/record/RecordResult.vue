@@ -191,6 +191,8 @@ import ProgressRing from '@/components/shared/ui/ProgressRing.vue'
 import BarChart from '@/components/shared/ui/BarChart.vue'
 import CardInnerFrame from '@/components/shared/ui/CardInnerFrame.vue'
 import { shareOrDownloadElementAsImage, downloadTextFile } from '@/utils/downloadImage'
+import { Capacitor } from '@capacitor/core'
+import { openError } from '@/services/ui/notice'
 import { normalizeSectionVisibility } from '@/constants/recordResultSharingSections'
 
 const props = defineProps({
@@ -375,6 +377,8 @@ const topGroupPercent = computed(() => {
   return getGroupPercent(topGroup.value)
 })
 
+const TOP_GROUP_NOTE_LIMIT = 3
+
 const topGroupNoteLines = computed(() => {
   const group = topGroup.value
   if (!group) return []
@@ -406,9 +410,10 @@ const topGroupNoteLines = computed(() => {
       return { key: note, note, percent, durationMs }
     })
     .filter(l => l.percent > 0)
-    .sort((a, b) => b.percent - a.percent)
+    .sort((a, b) => b.durationMs - a.durationMs)
 
-  return lines
+  // The top card shows only the 3 notes with the most time.
+  return lines.slice(0, TOP_GROUP_NOTE_LIMIT)
 })
 
 const topGroupNotePercents = computed(() => topGroupNoteLines.value.map(l => l.percent))
@@ -599,7 +604,13 @@ const shareOrDownload = async () => {
       filename,
       shareTitle: t('recordResult.title')
     })
-  } catch {
+  } catch (error) {
+    console.warn('RecordResult: share image failed', error)
+    // A text download is a browser-only fallback; inside the app it would do nothing.
+    if (Capacitor.isNativePlatform()) {
+      openError({ title: t('common.error'), message: t('project.downloadDesignPage.exportFailed') })
+      return
+    }
     const text = buildShareText()
     downloadTextFile(`record-result-${safeId}.txt`, text)
   } finally {

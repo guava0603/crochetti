@@ -17,6 +17,7 @@ import { getDocLocalFirst, getDocsLocalFirst } from '@/services/firestore/localF
 
 import { normalizeEmptyNotesForSaveInPlace } from '@/utils/normalizeEmptyNotesForSave'
 import { filterNonDraftProjects } from '@/utils/projectDraft'
+import { stripUndefinedDeep } from '@/utils/stripUndefinedDeep'
 
 function normalizeEmptyNotesForSave(componentList) {
   const list = Array.isArray(componentList) ? componentList : []
@@ -70,7 +71,8 @@ export async function createProject(projectData) {
   payload.created_at = serverTimestamp()
   payload.updated_at = serverTimestamp()
 
-  const docRef = await addDoc(projectsRef, payload)
+  // Firestore rejects undefined fields (e.g. an unset stitch symbol in the live form data).
+  const docRef = await addDoc(projectsRef, stripUndefinedDeep(payload))
   return docRef.id
 }
 
@@ -85,7 +87,7 @@ export async function updateProject(projectId, partial) {
   delete payload.created_at
   payload.updated_at = serverTimestamp()
 
-  return updateDoc(doc(db, 'projects', String(projectId)), payload)
+  return updateDoc(doc(db, 'projects', String(projectId)), stripUndefinedDeep(payload))
 }
 
 export async function addRecordToProjectOngoing(projectId, recordId) {

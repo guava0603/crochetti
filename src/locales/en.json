@@ -301,6 +301,28 @@
       "s2kp": "s2kp"
     }
   },
+  "workTime": {
+    "title": "Crochet time",
+    "unitsAria": "Time range",
+    "units": { "day": "Day", "week": "Week", "month": "Month", "year": "Year" },
+    "summaryCurrent": "{value} {unit} worked {period}",
+    "summaryPast": "{value} {unit} worked {period}",
+    "period": {
+      "today": "today",
+      "date": "on {m}/{d}",
+      "week": "in week {n}",
+      "month": "in {monthName}",
+      "thisYear": "this year",
+      "year": "in {y}"
+    },
+    "axisUnits": { "hour": "{n}h", "minute": "{n}m", "second": "{n}s" },
+    "durationUnits": { "hour": "hr", "minute": "min", "second": "sec" },
+    "hourLabel": "{n}:00",
+    "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "dayLabel": "{n}",
+    "monthLabel": "{n}",
+    "barValue": "{label}: {value} {unit}"
+  },
   "achievement": {
     "toast": {
       "kicker": "New badge"
@@ -308,7 +330,6 @@
     "checkNow": "Check for new badges",
     "checkNowNone": "No new badges found.",
     "checkNowFound": "{n} new badge(s) earned!",
-    "sectionTitle": "Badges",
     "empty": "No achievements yet",
     "categories": {
       "projects": "Projects",
@@ -890,7 +911,8 @@
       "modern": "Modern",
       "classic": "Classic",
       "ocean": "Ocean",
-      "dusk": "Dusk"
+      "dusk": "Dusk",
+      "recap": "Recap"
     },
     "sections": {
       "projectTitle": "Project title",
@@ -931,7 +953,6 @@
   },
   "recordResult": {
     "shareOrDownload": "Share / Download",
-    "sharingCompletedAt": "Completed {time}",
     "addRecordFeedbackTitle": "Update result",
     "imagesLabel": "Photos (max 3)",
     "thoughtLabel": "Thoughts",
@@ -1166,8 +1187,8 @@
     },
     "errors": {
       "loginRequired": "You must be logged in to create a project",
-      "createFailed": "Failed to create project: {message}",
-      "draftSaveFailed": "Failed to save draft: {message}"
+      "createFailed": "Couldn't save. Please try again, or save a draft and try again later.",
+      "draftSaveFailed": "Couldn't save the draft. Please try again later."
     },
     "info": {
       "projectNameLabel": "Project Name",

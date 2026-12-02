@@ -92,6 +92,7 @@ import DesignPrintContent from '@/components/features/project/design-print/Desig
 import DesignPrintSettingsModal from '@/components/modals/project/DesignPrintSettingsModal.vue'
 import { useAppBanner } from '@/composables/appBanner'
 import { shareOrDownloadImageBlobs } from '@/utils/downloadImage'
+import { openError } from '@/services/ui/notice'
 import {
   DEFAULT_DESIGN_PRINT_COMPONENT_MODE,
   DESIGN_PRINT_COMPONENT_MODES,
@@ -282,6 +283,9 @@ async function shareImage() {
     }
 
     await contentRef.value?.shareOrDownload?.(captureOptions)
+  } catch (error) {
+    console.warn('DesignPrintPage: share image failed', error)
+    openError({ title: t('common.error'), message: t('project.downloadDesignPage.exportFailed') })
   } finally {
     sharing.value = false
   }

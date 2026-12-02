@@ -9,7 +9,7 @@ export const COMPLETED_TIME_PRECISION_UNITS = Object.freeze([
   'second'
 ])
 
-export const DEFAULT_COMPLETED_TIME_PRECISION = 'minute'
+export const DEFAULT_COMPLETED_TIME_PRECISION = 'day'
 
 export const DEFAULT_COMPLETED_TIME_SETTINGS = Object.freeze({
   precision: DEFAULT_COMPLETED_TIME_PRECISION

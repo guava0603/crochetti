@@ -4,6 +4,7 @@ import { getDocLocalFirst, getDocsLocalFirst } from '@/services/firestore/localF
 import { normalizeRecordForComponentCountsInPlace } from '@/utils/componentInstances'
 import { getRecordProgressPercent } from '@/utils/recordProgressGenerate'
 import { getAppId } from '@/utils/appId'
+import { toWorkSlots } from '@/utils/workTime'
 
 const clampPercent = (value) => {
   let n
@@ -258,7 +259,9 @@ export async function listUserRecordSummaries(uid) {
       updated_at_ms: Number.isFinite(updatedAtMs) ? updatedAtMs : 0,
       percentage,
       is_completed: Boolean(data?.is_completed),
-      coverImageUrl: firstImage || projectImage || null
+      coverImageUrl: firstImage || projectImage || null,
+      // Work sessions for the home page 編織時數 box (end null = still running).
+      work_slots: toWorkSlots(slots)
     }
   })
 

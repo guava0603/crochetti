@@ -5,6 +5,7 @@ import modern from '@/constants/recordPrintStyles/modern'
 import classic from '@/constants/recordPrintStyles/classic'
 import ocean from '@/constants/recordPrintStyles/ocean'
 import dusk from '@/constants/recordPrintStyles/dusk'
+import recap from '@/constants/recordPrintStyles/recap'
 
 import '@/assets/record-print-styles/_shared.css'
 import '@/assets/record-print-styles/architecture.css'
@@ -15,11 +16,12 @@ import '@/assets/record-print-styles/modern.css'
 import '@/assets/record-print-styles/classic.css'
 import '@/assets/record-print-styles/ocean.css'
 import '@/assets/record-print-styles/dusk.css'
+import '@/assets/record-print-styles/recap.css'
 
 /** @typedef {typeof warm} RecordPrintStyle */
 
 /** @type {RecordPrintStyle[]} */
-export const RECORD_PRINT_STYLES = [warm, spring, simple, modern, classic, ocean, dusk]
+export const RECORD_PRINT_STYLES = [warm, spring, simple, modern, classic, ocean, dusk, recap]
 
 export const DEFAULT_RECORD_PRINT_STYLE_ID = warm.id
 

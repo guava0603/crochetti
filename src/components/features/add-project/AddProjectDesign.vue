@@ -202,8 +202,9 @@ function addSelfDefinedStitch(stitch) {
   const next = {
     stitch_id: id,
     name: String(stitch.name || '').trim(),
-    symbol_jp: typeof stitch.symbol_jp === 'string' ? String(stitch.symbol_jp).trim() : undefined,
-    text_zh: typeof stitch.text_zh === 'string' ? String(stitch.text_zh).trim() : undefined,
+    // Optional: leave the key out rather than storing undefined (Firestore rejects it).
+    ...(typeof stitch.symbol_jp === 'string' ? { symbol_jp: String(stitch.symbol_jp).trim() } : {}),
+    ...(typeof stitch.text_zh === 'string' ? { text_zh: String(stitch.text_zh).trim() } : {}),
     description: String(stitch.description || ''),
     consume: Number(stitch.consume || 0),
     generate: Number(stitch.generate || 0)
@@ -656,11 +657,17 @@ function getProjectData() {
   return deepClone(projectData.value)
 }
 
+// The page saves after `submit`; when that fails it unlocks the form so the user can retry.
+function resetSubmitting() {
+  loading.value = false
+}
+
 defineExpose({
   submit: handleSubmit,
   back: handleBack,
   canSubmit,
-  getProjectData
+  getProjectData,
+  resetSubmitting
 })
 </script>
 

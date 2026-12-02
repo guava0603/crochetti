@@ -487,7 +487,7 @@ async function persistDraft({ showSuccessToast = false } = {}) {
     console.error('Error saving draft:', err)
     await openError({
       title: t('common.error'),
-      message: t('addProject.errors.draftSaveFailed', { message: String(err?.message || '') }),
+      message: t('addProject.errors.draftSaveFailed'),
       confirmText: t('common.ok')
     })
     return false
@@ -614,10 +614,12 @@ const handleSubmit = async (data) => {
 
     router.replace({ name: 'project', params: { project_id: finalProjectId } })
   } catch (err) {
+    // Log the real error; the user gets a plain retry / save-draft message.
     console.error('Error creating project:', err)
+    step2Ref.value?.resetSubmitting?.()
     await openError({
       title: t('common.error'),
-      message: t('addProject.errors.createFailed', { message: String(err?.message || '') }),
+      message: t('addProject.errors.createFailed'),
       confirmText: t('common.ok')
     })
   }

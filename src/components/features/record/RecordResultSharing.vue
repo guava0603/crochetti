@@ -149,9 +149,8 @@ const completedTimeLabel = computed(() => {
   const ms = getRecordCompletedAtMs(currentRecord.value)
   if (ms == null) return ''
   const precision = normalizeCompletedTimeSettings(props.completedTimeSettings).precision
-  const time = formatCompletedTimeForPrint(ms, precision, { locale: locale.value })
-  if (!time) return ''
-  return t('recordResult.sharingCompletedAt', { time })
+  // Just the date / time, no 「完成於」 prefix.
+  return formatCompletedTimeForPrint(ms, precision, { locale: locale.value })
 })
 
 function withLayoutCaptureOptions(el, captureOptions = {}) {
