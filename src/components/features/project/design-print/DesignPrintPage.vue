@@ -1,30 +1,42 @@
 <template>
+  <!-- Same layout as the record result-sharing page (RecordPrintPage): glass banner laid over
+       the preview, its buttons in the banner's right side. -->
+  <Teleport to=".top-banner__side--right">
+    <div
+      v-if="projectData && !loading && !permissionDenied"
+      class="print-banner-actions"
+      @click.stop
+    >
+      <ToolbarButton
+        background="glass"
+        icon-src="083__setting_edit"
+        :aria-label="t('print.editSettings')"
+        :title="t('print.editSettings')"
+        :disabled="!projectData || loading"
+        @click="openSettings"
+      />
+      <ToolbarButton
+        background="glass"
+        icon-src="027__download"
+        :aria-label="t('project.downloadDesignPage.shareOrDownload')"
+        :title="t('project.downloadDesignPage.shareOrDownload')"
+        :disabled="!projectData || loading || sharing"
+        @click="shareImage"
+      />
+    </div>
+  </Teleport>
+
   <div class="design-print-shell">
-    <div class="print-page-content">
-      <div class="print-page-toolbar">
-        <ToolbarButton
-          icon-src="083__setting_edit"
-          :aria-label="t('print.editSettings')"
-          :title="t('print.editSettings')"
-          :disabled="!projectData || loading"
-          @click="openSettings"
-        />
-        <ToolbarButton
-          icon-src="027__download"
-          :aria-label="t('project.downloadDesignPage.shareOrDownload')"
-          :title="t('project.downloadDesignPage.shareOrDownload')"
-          :disabled="!projectData || loading || sharing"
-          @click="shareImage"
-        />
-      </div>
+    <div v-if="loading" class="print-page-content print-page-content--centered">
+      <p class="print-loading">{{ t('common.loading') }}</p>
+    </div>
 
-      <div v-if="loading" class="print-loading">{{ t('common.loading') }}</div>
+    <div v-else-if="permissionDenied" class="print-page-content print-page-content--centered">
+      <p class="print-no-permission">{{ t('project.noPermission') }}</p>
+    </div>
 
-      <div v-else-if="permissionDenied" class="print-no-permission">
-        {{ t('project.noPermission') }}
-      </div>
-
-      <div v-else-if="projectData" class="printed-image-preview">
+    <section v-else-if="projectData" class="print-page-preview">
+      <div class="printed-image-preview">
         <div class="printed-image-preview__display">
           <img
             v-for="(url, idx) in previewUrls"
@@ -64,8 +76,10 @@
           />
         </div>
       </div>
+    </section>
 
-      <p v-else class="print-not-found">{{ t('project.notFound') }}</p>
+    <div v-else class="print-page-content print-page-content--centered">
+      <p class="print-not-found">{{ t('project.notFound') }}</p>
     </div>
 
     <DesignPrintSettingsModal
@@ -221,15 +235,7 @@ watch(
   }
 )
 
-const bannerTitle = computed(() => t('designPrint.title'))
 
-watch(
-  bannerTitle,
-  (v) => {
-    appBanner?.setBanner({ title: v })
-  },
-  { immediate: true }
-)
 
 function openSettings() {
   showSettingsModal.value = true
@@ -297,7 +303,15 @@ const lastPage = () => {
 }
 
 onMounted(() => {
-  appBanner?.setBanner({ visible: true, showBack: true, onBack: lastPage })
+  appBanner?.setBanner({
+    visible: true,
+    variant: 'glass',
+    overlay: true,
+    transparent: true,
+    title: '',
+    showBack: true,
+    onBack: lastPage
+  })
 })
 
 onUnmounted(() => {
@@ -306,7 +320,10 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* Mirrors RecordPrintPage: the preview scrolls under the glass banner and above the footer. */
 .design-print-shell {
+  /* Glass overlay banner: top pad + 60px control + bottom pad + safe area */
+  --print-glass-banner-offset: calc(5.25rem + var(--safe-area-top));
   flex: 1;
   min-height: 0;
   display: flex;
@@ -314,24 +331,31 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-.print-page-content {
+.print-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.print-page-preview {
   position: relative;
   flex: 1;
   min-height: 0;
+  min-width: 0;
+  overflow-x: clip;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 3.25rem 0 5rem;
+  padding: var(--print-glass-banner-offset) 0.75rem calc(var(--app-footer-height) + var(--safe-area-bottom) + 0.75rem);
+  box-sizing: border-box;
 }
 
-.print-page-toolbar {
-  position: absolute;
-  top: 0.5rem;
-  right: 1rem;
-  z-index: var(--z-sticky);
+.print-page-content--centered {
+  flex: 1;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.35rem;
+  justify-content: center;
+  padding: var(--print-glass-banner-offset) 1rem 1rem;
+  box-sizing: border-box;
 }
 
 .print-multi {
@@ -347,7 +371,7 @@ onUnmounted(() => {
 .print-no-permission {
   color: var(--color-font-note);
   font-weight: 700;
-  padding: 1rem;
+  padding: 1rem 0;
   text-align: center;
 }
 
@@ -355,7 +379,6 @@ onUnmounted(() => {
   font-size: 1.05rem;
   color: var(--color-font-dark);
 }
-
 </style>
 
 <style src="@/assets/printed-image-preview.css"></style>

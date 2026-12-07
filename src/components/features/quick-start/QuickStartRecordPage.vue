@@ -14,6 +14,7 @@
           for-id="projectName"
           v-model="projectName"
           :placeholder="t('addProject.info.projectNamePlaceholder')"
+          :input-attrs="PROJECT_NAME_INPUT_ATTRS"
           :disabled="loading"
           required
         />
@@ -27,51 +28,6 @@
           :rows="3"
           :disabled="loading"
         />
-
-        <FormSubsection kind="slot" :title="t('user.addRecord.quick.groupsTitle')">
-          <div class="quick-groups">
-            <div v-if="draft.groups.length" class="quick-groups__list">
-              <div v-for="(g, i) in draft.groups" :key="i" class="quick-group-row">
-                <InputNumber
-                  :model-value="groupCrochetCount(g)"
-                  :min="1"
-                  :max="9999"
-                  :disabled="loading"
-                  :aria-label="t('user.addRecord.quick.crochetCount', { stitch: t('crochet.stitches.singleCrochet') })"
-                  @update:model-value="(v) => updateGroupField(i, 'crochetCount', v)"
-                />
-
-                <span class="quick-group-row__mul" aria-hidden="true">針 ×</span>
-
-                <InputNumber
-                  :model-value="groupRowCount(g)"
-                  :min="1"
-                  :max="999"
-                  :disabled="loading"
-                  :aria-label="t('user.addRecord.quick.rowCount')"
-                  @update:model-value="(v) => updateGroupField(i, 'rowCount', v)"
-                />
-
-                <span class="quick-group-row__unit" aria-hidden="true">行</span>
-              </div>
-            </div>
-
-            <p v-if="draft.groups.length && totalRows > 0" class="hint">
-              {{ t('user.addRecord.quick.hintRowsMade', { rowCount: totalRows }) }}
-            </p>
-
-            <button
-              v-if="shouldShowAddGroupButton"
-              class="quick-groups__add"
-              type="button"
-              :disabled="loading"
-              @click="addGroup"
-            >
-              {{ t('user.addRecord.quick.addGroup') }}
-            </button>
-          </div>
-        </FormSubsection>
-
       </form>
 
       <!-- Footer actions are rendered by App (meta.footer = 'action'). -->
@@ -86,15 +42,16 @@ import { useRouter } from 'vue-router'
 
 import ProjectWizardLayout from '@/components/features/project/ProjectWizardLayout.vue'
 import FormSubsection from '@/components/features/add-project/form/FormSubsection.vue'
-import InputNumber from '@/components/shared/inputs/InputNumber.vue'
 import { useFooterContext } from '@/composables/footerContext'
 
 import { auth } from '@/firebaseConfig'
 import { createProject } from '@/services/firestore/projects'
 import { startRecordForProject } from '@/services/records/startRecordForProject'
 import { useAchievementStore } from '@/stores/achievementStore'
-import { createRow, updateRowStats } from '@/constants/crochetData'
 import { openError } from '@/services/ui/notice'
+
+// No browser autofill list (Chrome adds its own "x" to past entries, which makes no sense here).
+const PROJECT_NAME_INPUT_ATTRS = Object.freeze({ autocomplete: 'off' })
 
 defineOptions({ name: 'QuickStartRecordView' })
 
@@ -107,8 +64,7 @@ const loading = ref(false)
 
 const draft = ref({
   name: '',
-  description: '',
-  groups: []
+  description: ''
 })
 
 const projectName = computed({
@@ -130,88 +86,11 @@ const pageTitle = computed(() => t('user.addRecord.actions.quickAddProject', { s
 const isDirty = computed(() => {
   const hasName = Boolean(String(draft.value?.name || '').trim())
   const hasDesc = Boolean(String(draft.value?.description || '').trim())
-  const groups = Array.isArray(draft.value?.groups) ? draft.value.groups : []
-  return hasName || hasDesc || groups.length > 0
+  return hasName || hasDesc
 })
 
-const clampNullableInt = (value, { min = 1, max = Infinity } = {}) => {
-  if (value == null || value === '') return null
-  const n = Number(value)
-  if (!Number.isFinite(n)) return null
-  const floored = Math.floor(n)
-  return Math.min(max, Math.max(min, floored))
-}
-
-const normalizeGroup = (g) => {
-  const crochetCount = clampNullableInt(g?.crochetCount, { min: 1, max: 9999 })
-  const rowCount = clampNullableInt(g?.rowCount, { min: 1, max: 999 })
-  return { crochetCount, rowCount }
-}
-
-const isGroupComplete = (g) => {
-  const { crochetCount, rowCount } = normalizeGroup(g)
-  return Number.isFinite(crochetCount) && crochetCount >= 1 && Number.isFinite(rowCount) && rowCount >= 1
-}
-
-const shouldShowAddGroupButton = computed(() => {
-  const groups = Array.isArray(draft.value.groups) ? draft.value.groups : []
-  if (groups.length >= 499) return false
-  if (!groups.length) return true
-  return isGroupComplete(groups[groups.length - 1])
-})
-
-const addGroup = () => {
-  const groups = Array.isArray(draft.value.groups) ? draft.value.groups : []
-  if (groups.length >= 499) return
-
-  const last = groups.length ? normalizeGroup(groups[groups.length - 1]) : null
-  const crochetCount = last?.crochetCount && Number.isFinite(last.crochetCount) ? last.crochetCount : 1
-
-  groups.push({
-    crochetCount,
-    rowCount: 1
-  })
-  draft.value.groups = groups
-}
-
-function groupCrochetCount(g) {
-  const { crochetCount } = normalizeGroup(g)
-  return Number.isFinite(crochetCount) ? crochetCount : 1
-}
-
-function groupRowCount(g) {
-  const { rowCount } = normalizeGroup(g)
-  return Number.isFinite(rowCount) ? rowCount : 1
-}
-
-function updateGroupField(index, field, value) {
-  const groups = Array.isArray(draft.value.groups) ? draft.value.groups : []
-  const g = groups[index]
-  if (!g) return
-  g[field] = value
-}
-
-const totalRows = computed(() => {
-  const groups = Array.isArray(draft.value.groups) ? draft.value.groups : []
-  return groups.reduce((sum, g) => {
-    const { rowCount } = normalizeGroup(g)
-    return sum + (Number.isFinite(rowCount) ? rowCount : 0)
-  }, 0)
-})
-
-const buildComponentList = (projectName, groups) => {
-  const rows = []
-  let rowIndex = 1
-  for (const g of groups) {
-    for (let i = 0; i < g.rowCount; i++) {
-      // N single crochets are one stitch anchor with count N (not a one-stitch pattern).
-      const row = createRow(rowIndex, [{ type: 'stitch', stitch_id: 4, count: g.crochetCount }])
-      updateRowStats(row)
-      rows.push(row)
-      rowIndex += 1
-    }
-  }
-
+// The design starts with one part and an empty stitch table; rows are added later.
+const buildComponentList = (projectName) => {
   return [
     {
       name: `${projectName} 1`,
@@ -225,7 +104,7 @@ const buildComponentList = (projectName, groups) => {
       },
       content: {
         type: 0,
-        row_list: rows,
+        row_list: [],
         row_groups: [],
         consume: 0,
         generate: 0
@@ -240,26 +119,15 @@ const onSubmit = async () => {
 
   const name = String(draft.value.name || '').trim()
   const description = String(draft.value.description || '').trim()
-  const groupsRaw = Array.isArray(draft.value.groups) ? draft.value.groups : []
 
   if (!name) {
     await openError({ title: t('common.error'), message: t('addProject.info.errors.projectNameRequired'), confirmText: t('common.ok') })
     return
   }
 
-  // 每行針數 × 行數 is optional: with no groups the design starts with no rows.
-  const groups = groupsRaw.map(normalizeGroup)
-  if (groups.some((g) => !isGroupComplete(g))) {
-    await openError({ title: t('common.error'), message: t('user.addRecord.quick.errors.groupIncomplete'), confirmText: t('common.ok') })
-    return
-  }
-
-  // Clamp once more (in case user didn't blur).
-  draft.value.groups = groups
-
   loading.value = true
   try {
-    const component_list = buildComponentList(name, groups)
+    const component_list = buildComponentList(name)
     const projectData = {
       name,
       description,
@@ -321,42 +189,5 @@ onBeforeUnmount(() => footer.clearActions())
 .quick-start {
   max-width: 600px;
   margin: 0 auto;
-}
-
-.quick-groups__add {
-  width: 100%;
-  margin-top: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  border: 0.0625rem dashed rgba(17, 24, 39, 0.28);
-  background: rgba(17, 24, 39, 0.02);
-  font-weight: 800;
-  color: var(--color-font-dark);
-  cursor: pointer;
-}
-
-.quick-groups__add:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.quick-group-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.quick-group-row__mul,
-.quick-group-row__unit {
-  font-weight: 900;
-  color: rgba(90, 82, 75, 0.8);
-}
-
-.hint {
-  margin-top: 0.75rem;
-  color: var(--color-font-note);
-  font-size: 0.9rem;
 }
 </style>

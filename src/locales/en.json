@@ -6,6 +6,7 @@
     "switchLanguage": "Switch language"
   },
   "common": {
+    "close": "Close",
     "cancel": "Cancel",
     "back": "Back",
     "home": "Home",
@@ -216,7 +217,24 @@
       }
     }
   },
+  "rowNote": {
+    "title": "Note",
+    "button": "Note",
+    "placeholder": "What to watch out for here (up to 100 words)",
+    "iconAria": "Note {n}: {text}",
+    "listTitle": "Stitch notes"
+  },
   "crochetTable": {
+    "image": {
+      "useImage": "Use a picture instead",
+      "upload": "Upload picture",
+      "uploading": "Uploading…",
+      "uploadFailed": "Couldn't upload the picture. Please try again.",
+      "tooLarge": "The picture is too large (max {max} MB).",
+      "open": "Open picture",
+      "alt": "Stitch picture of {name}",
+      "empty": "No picture yet"
+    },
     "header": {
       "rowNumber": "Row",
       "stitch": "Stitch",
@@ -875,7 +893,7 @@
     "singleTimeSlotTitle": "Time slot #{n}",
     "timeSlotNotFound": "Time slot not found.",
     "editStatus": "Edit status",
-    "shareCompletedResultImage": "Share image",
+    "shareCompletedResultImage": "Export result image",
     "openPrintPage": "Print / export image",
     "invalidTimeRange": "End time cannot be earlier than start time.",
     "inProgress": "In progress",
@@ -1091,22 +1109,8 @@
       "noProjects": "No projects yet.",
       "startRecord": "Start recording",
       "quick": {
-        "rowCount": "Row count",
-        "rowCountShort": "Rows",
-        "crochetCount": "Stitches per row ({stitch})",
-        "crochetCountShort": "Stitches",
-        "addGroup": "Add a row group",
-        "groupsTitle": "Row groups",
-        "hintRowsMade": "Made {rowCount} rows",
-        "hint": "Creates {rowCount} rows, each row has {crochetCount} {stitch}.",
-        "hintGroups": "Creates {rowCount} rows: {summary} ({stitch}).",
-        "createAndStart": "Create project & start record",
-        "submitBarAria": "Quick start action bar",
-        "errors": {
-          "rowCount": "Row count must be at least 1.",
-          "crochetCount": "Stitches per row must be at least 1.",
-          "groupIncomplete": "Please complete the last row group before continuing."
-        }
+        "createAndStart": "Start",
+        "submitBarAria": "Quick start action bar"
       },
       "errors": {
         "projectMissingDesign": "This project has no design data.",
@@ -1229,6 +1233,7 @@
       "creating": "Creating...",
       "createProject": "Create Project",
       "errors": {
+        "tableImageRequired": "\"{name}\" uses a picture instead of a table. Please upload one.",
         "atLeastOneComponent": "At least one component is required",
         "componentNameRequired": "Component name is required (component #{n})",
         "atLeastOneRow": "At least one row is required",

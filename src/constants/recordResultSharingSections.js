@@ -25,8 +25,16 @@ export const DEFAULT_RECORD_RESULT_SHARING_VISIBILITY = Object.freeze({
   extraNote: true
 })
 
-export function normalizeSectionVisibility(raw) {
-  const out = { ...DEFAULT_RECORD_RESULT_SHARING_VISIBILITY }
+// The result-sharing (print) page starts with 照片 and 回饋心得 hidden; the user turns them
+// on in its settings. The record's own result page keeps showing everything.
+export const DEFAULT_RECORD_PRINT_VISIBILITY = Object.freeze({
+  ...DEFAULT_RECORD_RESULT_SHARING_VISIBILITY,
+  extraImages: false,
+  extraNote: false
+})
+
+export function normalizeSectionVisibility(raw, defaults = DEFAULT_RECORD_RESULT_SHARING_VISIBILITY) {
+  const out = { ...defaults }
   if (!raw || typeof raw !== 'object') return out
 
   for (const key of RECORD_RESULT_SHARING_SECTION_KEYS) {
@@ -38,7 +46,7 @@ export function normalizeSectionVisibility(raw) {
 
 export function loadStoredPrintSettings(recordId, availableKeys, sourceImageUrls = []) {
   const id = String(recordId || '').trim()
-  const baseVisibility = { ...DEFAULT_RECORD_RESULT_SHARING_VISIBILITY }
+  const baseVisibility = { ...DEFAULT_RECORD_PRINT_VISIBILITY }
   const baseExtraImages = normalizeExtraImagesSettings(null, sourceImageUrls)
   const baseCompletedTime = normalizeCompletedTimeSettings(null)
 
@@ -67,7 +75,10 @@ export function loadStoredPrintSettings(recordId, availableKeys, sourceImageUrls
     const completedTime = normalizeCompletedTimeSettings(parsed?.completedTime)
 
     return {
-      sectionVisibility: filterVisibilityByAvailable(normalizeSectionVisibility(sections), availableKeys),
+      sectionVisibility: filterVisibilityByAvailable(
+        normalizeSectionVisibility(sections, DEFAULT_RECORD_PRINT_VISIBILITY),
+        availableKeys
+      ),
       extraImages,
       completedTime,
       printStyle: normalizeRecordPrintStyleId(parsed?.printStyle)

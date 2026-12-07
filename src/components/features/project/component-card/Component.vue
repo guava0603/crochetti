@@ -16,6 +16,10 @@
     v-model:row-groups="rowGroupsModel"
     :is-editing="isEditing"
     :verify-row-counts="shouldVerifyRowCounts(component)"
+    v-model:use-image="useImageModel"
+    v-model:image-url="imageUrlModel"
+    :component-id="String(component?.id || '')"
+    :component-name="String(component?.name || '')"
   />
 
   <ComponentCardNotesSection
@@ -29,6 +33,12 @@
     :component="component"
     :is-editing="isEditing"
   />
+
+  <!-- 針法備註: the table's numbered notes, at the bottom of the card. -->
+  <RowNoteList
+    v-if="visibilityResolved.table !== false && !isTableImageMode(component)"
+    :rows="component?.content?.row_list || []"
+  />
 </template>
 
 <script setup>
@@ -36,7 +46,9 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ComponentCardComponentCrochet from './ComponentCrochet.vue'
 import { shouldVerifyRowCounts } from '@/utils/componentCastOn'
+import { getTableImageUrl, isTableImageMode } from '@/utils/componentTableImage'
 import ComponentCardNotesSection from './ComponentCardNotesSection.vue'
+import RowNoteList from '@/components/shared/row-note/RowNoteList.vue'
 import ComponentCardMaterialsSection from './ComponentCardMaterialsSection.vue'
 import ComponentCardCountSection from './ComponentCardCountSection.vue'
 import { useComponentCardVisibility } from '@/composables/useComponentCardVisibility'
@@ -128,6 +140,23 @@ const rowListModel = computed({
   set(next) {
     ensureRowTableFields()
     component.value.content.row_list = Array.isArray(next) ? next : []
+  }
+})
+
+// 以圖片替代 (content.use_image / content.image_url).
+const useImageModel = computed({
+  get: () => isTableImageMode(component.value),
+  set(next) {
+    ensureRowTableFields()
+    component.value.content.use_image = Boolean(next)
+  }
+})
+
+const imageUrlModel = computed({
+  get: () => getTableImageUrl(component.value),
+  set(next) {
+    ensureRowTableFields()
+    component.value.content.image_url = String(next || '')
   }
 })
 

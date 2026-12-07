@@ -10,6 +10,9 @@
         :rope-presets="ropePresets"
         :show-custom-button="resolvedShowCustomButton"
         :disable-rope="disableRope"
+        :show-note-button="showNoteButton"
+        :note-disabled="noteDisabled"
+        @note-click="$emit('note-click')"
         @stitch-click="handleCrochetClick"
         @stitch-long-press="handleCrochetLongPress"
         @bundle-click="openRopeBundleWizard"
@@ -87,10 +90,18 @@ const props = defineProps({
   enableSelfDefinedStitches: {
     type: Boolean,
     default: true
+  },
+  showNoteButton: {
+    type: Boolean,
+    default: false
+  },
+  noteDisabled: {
+    type: Boolean,
+    default: false
   }
 })
 
-const emit = defineEmits(['add-crochet', 'add-crochet-count', 'add-rope'])
+const emit = defineEmits(['add-crochet', 'add-crochet-count', 'add-rope', 'note-click'])
 
 
 const { list: selfDefinedStitches, addStitch: addSelfDefinedStitch } = useSelfDefinedStitchesContext()

@@ -24,11 +24,3 @@ export function openToast({ message = '', duration = 1600 } = {}) {
     state._timer = null
   }, Math.max(300, Number(duration) || 0))
 }
-
-export function closeToast() {
-  if (state._timer) {
-    clearTimeout(state._timer)
-    state._timer = null
-  }
-  state.show = false
-}

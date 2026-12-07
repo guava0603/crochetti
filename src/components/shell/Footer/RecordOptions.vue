@@ -61,7 +61,10 @@
                 </span>
               </div>
 
-              <div v-if="isRecording && selectedComponentName" class="selected-component-info text-clamp-1">
+              <div
+                v-if="isRecording && selectedComponentName && !selectedComponentUsesImage"
+                class="selected-component-info text-clamp-1"
+              >
                 <template v-if="selectedComponentIsCompleted">
                   {{ t('record.completed') }}
                 </template>
@@ -126,6 +129,7 @@
 
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
+import { isTableImageMode } from '@/utils/componentTableImage'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -212,7 +216,9 @@ const context = computed(() => {
     selected: {
       name: String(selected?.name || r?.project_name || r?.projectName || ''),
       endAt: selected?.end_at ?? null,
-      isCompleted: Boolean(selected?.is_completed)
+      isCompleted: Boolean(selected?.is_completed),
+      // 以圖片替代: no table, so no position to show.
+      usesImage: isTableImageMode(selected)
     }
   }
 })
@@ -237,6 +243,7 @@ const projectName = computed(() => {
 const selectedComponentName = computed(() => String(context.value?.selected?.name || context.value?.centered?.name || ''))
 const selectedComponentEndAt = computed(() => context.value?.selected?.endAt || context.value?.centered?.endAt || null)
 const selectedComponentIsCompleted = computed(() => Boolean(context.value?.selected?.isCompleted))
+const selectedComponentUsesImage = computed(() => Boolean(context.value?.selected?.usesImage))
 
 const statusId = computed(() => Number(context.value?.status?.id))
 const statusNote = computed(() => String(context.value?.status?.note || '').trim())

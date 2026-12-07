@@ -31,6 +31,7 @@ defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
 
 const extraAttrs = computed(() => {
+  // eslint-disable-next-line no-unused-vars -- picks out the attrs handled separately
   const { class: _class, style: _style, disabled: _disabled, ...rest } = attrs
   return rest
 })

@@ -11,10 +11,6 @@ export function setUserCrochetDisplayCache({ aliases, userStitches } = {}) {
   displayCache.userStitches = Array.isArray(userStitches) ? userStitches : []
 }
 
-export function getUserCrochetDisplayCache() {
-  return displayCache
-}
-
 export function getBuiltinStitchTextLabel(stitch) {
   if (!stitch?.nameKey) return ''
   return getCrochetZhText(stitch.nameKey)
@@ -104,15 +100,6 @@ export function getSelfDefinedCustomDisplayText(stitch) {
   return String(stitch.name || '').trim()
 }
 
-export function getCustomModeStitchDisplayText(stitch, stitchId) {
-  if (!stitch) return ''
-  const id = Number(stitchId ?? stitch.index ?? stitch.stitch_id)
-  if (Number.isFinite(id) && id >= 0) {
-    return getBuiltinCustomDisplayText(stitch)
-  }
-  return getSelfDefinedCustomDisplayText(stitch)
-}
-
 export function hasCustomDisplaySettings(aliases, userStitches) {
   const normalizedAliases = normalizeStitchDisplayAliases(aliases)
   if (Object.keys(normalizedAliases).length > 0) return true
@@ -150,8 +137,4 @@ export function mergeSelfDefinedStitchLists(userStitches, projectStitches) {
     out.push(stitch)
   }
   return out
-}
-
-export function isCustomCrochetLang(crochetLang) {
-  return Number(crochetLang) === CROCHET_LANG.custom
 }

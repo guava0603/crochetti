@@ -1,5 +1,6 @@
 <template>
   <div class="crochet-list-wrapper">
+    <div class="crochet-list-column">
     <!-- iOS starts a text selection on long press; stop it so the hold can ask for a count. -->
     <div class="crochet-list" @selectstart.prevent>
       <button
@@ -110,6 +111,18 @@
       </button>
     </div>
 
+    <!-- 備註: adds a note at the caret (bottom-left of the keypad). -->
+    <button
+      v-if="showNoteButton"
+      type="button"
+      class="crochet-note-button"
+      :disabled="disabled || noteDisabled"
+      @click="$emit('note-click')"
+    >
+      {{ t('rowNote.button') }}
+    </button>
+    </div>
+
     <div v-if="supportsPosition" class="side-panels">
 
       <div class="position-panel" :aria-label="t('toolbar.addCrochet.adjust.ariaLabel')">
@@ -214,10 +227,19 @@ const props = defineProps({
   showCustomButton: {
     type: Boolean,
     default: true
+  },
+  showNoteButton: {
+    type: Boolean,
+    default: false
+  },
+  // Notes sit between top-level stitches only: off while a pattern / bundle is selected.
+  noteDisabled: {
+    type: Boolean,
+    default: false
   }
 })
 
-const emit = defineEmits(['stitch-click', 'stitch-long-press', 'bundle-click', 'raised-click', 'custom-click', 'rope-preset-click', 'position-change'])
+const emit = defineEmits(['stitch-click', 'stitch-long-press', 'bundle-click', 'raised-click', 'custom-click', 'rope-preset-click', 'position-change', 'note-click'])
 
 const supportsPosition = computed(() => String(props.craftKey || 'crochet') === 'crochet')
 
@@ -485,6 +507,40 @@ const getStitchLabel = (stitch) => {
   align-items: stretch;
   height: 100%;
   min-height: 0;
+}
+
+.crochet-list-column {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* In the column the list's `flex: 1` would stretch it (and its grid rows, i.e. the stitch
+   buttons) to the full height: size it to its buttons, shrinking to scroll when tight. */
+.crochet-list-column > .crochet-list {
+  flex: 0 1 auto;
+  align-content: start;
+}
+
+.crochet-note-button {
+  align-self: flex-start;
+  flex: none;
+  padding: 0.35rem 0.9rem;
+  border: 1px dashed rgb(var(--color-icon-add-rgb) / 0.6);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-font-option);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.crochet-note-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .side-panels {

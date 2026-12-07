@@ -135,7 +135,10 @@ const selectedUnitKey = computed(() => (
 ))
 const selectUnit = (key) => showPeriod(key, null)
 
-const unitOptions = computed(() => WORK_TIME_UNITS.map((key) => ({ key, label: t(`workTime.units.${key}`) })))
+// Buttons read 年 月 週 日 → largest first; the default still picks the smallest unit with data.
+const unitOptions = computed(() =>
+  [...WORK_TIME_UNITS].reverse().map((key) => ({ key, label: t(`workTime.units.${key}`) }))
+)
 
 const anchorMs = computed(() => anchor.value ?? now.value)
 const stats = computed(() => sumWorkTime(slots.value, unit.value, now.value, anchorMs.value))

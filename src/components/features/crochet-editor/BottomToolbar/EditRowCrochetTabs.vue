@@ -46,6 +46,7 @@
             :enable-self-defined-stitches="enableSelfDefinedStitches"
             :row-key="activeRow.row_index"
             :row-copy="rowCopy"
+            :row-notes="rowNotes"
             @draft-pattern-change="(next) => $emit('draft-pattern-change', next)"
             @confirm="(changes) => $emit('confirm', changes)"
             @cancel="() => $emit('cancel')"
@@ -146,6 +147,10 @@ const props = defineProps({
   isSelectingMultipleRows: {
     type: Boolean,
     default: false
+  },
+  rowNotes: {
+    type: Array,
+    default: () => []
   },
   rowCopy: {
     type: Array,

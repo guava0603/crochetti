@@ -71,13 +71,6 @@ export function formatDateTimeNoSeconds(value, options = {}) {
   })
 }
 
-export function formatDateTimeWithSeconds(value, options = {}) {
-  return formatDateTime(value, {
-    ...options,
-    second: '2-digit'
-  })
-}
-
 // ISO string -> <input type="datetime-local"> value (with seconds)
 // Uses local time fields.
 export function isoToDatetimeLocal(value) {

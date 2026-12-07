@@ -7,6 +7,7 @@
     "switchLanguage": "切換語言"
   },
   "common": {
+    "close": "關閉",
     "cancel": "取消",
     "back": "上一步",
     "home": "首頁",
@@ -219,7 +220,24 @@
       }
     }
   },
+  "rowNote": {
+    "title": "備註",
+    "button": "備註",
+    "placeholder": "寫下這裡要注意的事（最多 100 字）",
+    "iconAria": "備註 {n}：{text}",
+    "listTitle": "針法備註"
+  },
   "crochetTable": {
+    "image": {
+      "useImage": "以圖片替代",
+      "upload": "上傳圖片",
+      "uploading": "上傳中…",
+      "uploadFailed": "上傳圖片失敗，請再試一次。",
+      "tooLarge": "圖片太大（上限 {max} MB）。",
+      "open": "放大檢視圖片",
+      "alt": "{name}的針法圖片",
+      "empty": "尚未上傳圖片"
+    },
     "header": {
       "rowNumber": "行號",
       "stitch": "針法",
@@ -873,7 +891,7 @@
     "singleTimeSlotTitle": "時間區段 #{n}",
     "timeSlotNotFound": "找不到這個時間區段",
     "editStatus": "編輯狀態",
-    "shareCompletedResultImage": "分享圖片",
+    "shareCompletedResultImage": "輸出成果圖",
     "openPrintPage": "列印／匯出圖片",
     "invalidTimeRange": "結束時間不能早於開始時間",
     "inProgress": "進行中",
@@ -1093,22 +1111,8 @@
       "noProjects": "目前尚無設計稿。",
       "startRecord": "開始記錄",
       "quick": {
-        "rowCount": "行數",
-        "rowCountShort": "行數",
-        "crochetCount": "每行針數（紀錄為{stitch}）",
-        "crochetCountShort": "每行針數",
-        "addGroup": "新增一組",
-        "groupsTitle": "每行針數 × 行數",
-        "hintRowsMade": "已製作 {rowCount} 行",
-        "hint": "會建立 {rowCount} 行，每行 {crochetCount} 個{stitch}。",
-        "hintGroups": "會建立 {rowCount} 行：{summary}（紀錄為{stitch}）。",
-        "createAndStart": "建立設計稿並開始記錄",
-        "submitBarAria": "快速開始操作列",
-        "errors": {
-          "rowCount": "行數至少要 1。",
-          "crochetCount": "每行針數至少要 1。",
-          "groupIncomplete": "請先填完上一組「每行針數 × 行數」。"
-        }
+        "createAndStart": "開始",
+        "submitBarAria": "快速開始操作列"
       },
       "errors": {
         "projectMissingDesign": "此設計稿缺少織圖資料。",
@@ -1230,6 +1234,7 @@
       "creating": "建立中…",
       "createProject": "建立設計稿",
       "errors": {
+        "tableImageRequired": "「{name}」選擇了以圖片替代，請上傳一張圖片。",
         "atLeastOneComponent": "至少需要一個部位",
         "atLeastOneRow": "至少需要一行",
         "noEmptyRows": "送出前請先刪除空白列{example, select, '' {} other {（例如：{example}）}}。"

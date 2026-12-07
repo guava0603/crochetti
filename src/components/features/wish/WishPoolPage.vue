@@ -57,7 +57,6 @@ import { useFooterContext } from '@/composables/footerContext'
 import LimitedTextArea from '@/components/shared/inputs/LimitedTextArea.vue'
 import TextInput from '@/components/shared/inputs/TextInput.vue'
 import { useTextCount } from '@/composables/useTextCount'
-import { countWordsLike } from '@/utils/textCount'
 
 defineOptions({ name: 'WishPoolViewMain' })
 

@@ -6,11 +6,6 @@ import zhTW from '@/locales/zh-TW.json'
 // Device-only UI language. See docs/data-model.md §11.
 const STORAGE_KEY = 'corchetti.locale'
 
-export const SUPPORTED_LOCALES = [
-  { code: 'en', label: 'English' },
-  { code: 'zh-TW', label: '繁體中文' }
-]
-
 function normalizeLocale(raw) {
   if (!raw) return null
   const value = String(raw)
@@ -35,10 +30,6 @@ function detectInitialLocale() {
 
 export function setStoredLocale(locale) {
   localStorage.setItem(STORAGE_KEY, locale)
-}
-
-export function getStoredLocale() {
-  return normalizeLocale(localStorage.getItem(STORAGE_KEY))
 }
 
 const initialLocale = detectInitialLocale()

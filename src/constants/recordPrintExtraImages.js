@@ -7,7 +7,6 @@ export const DEFAULT_EXTRA_IMAGE_ASPECT_RATIO = 1.2
 export const DEFAULT_EXTRA_IMAGE_ASPECT_LANDSCAPE = true
 
 /** @deprecated Preset list kept for legacy localStorage migration only. */
-export const EXTRA_IMAGE_ASPECT_RATIOS = ['5:4', '3:2', '1:1']
 
 export const DEFAULT_EXTRA_IMAGES_SETTINGS = Object.freeze({
   selectedUrls: [],

@@ -8,6 +8,7 @@
         for-id="projectName"
         v-model="formData.name"
         :placeholder="t('addProject.info.projectNamePlaceholder')"
+        :input-attrs="PROJECT_NAME_INPUT_ATTRS"
         required
       />
 
@@ -53,6 +54,9 @@ import { openError } from '@/services/ui/error'
 import { normalizeYarnMetaList } from '@/utils/yarnMeta'
 import { v4 as uuidv4 } from '@lukeed/uuid'
 import { toTrimmedText as toText, uniqueTrimmedStrings } from '@/utils/text'
+
+// No browser autofill list (Chrome adds its own "x" to past entries, which makes no sense here).
+const PROJECT_NAME_INPUT_ATTRS = Object.freeze({ autocomplete: 'off' })
 
 const { t } = useI18n({ useScope: 'global' })
 

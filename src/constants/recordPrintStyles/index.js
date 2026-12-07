@@ -34,7 +34,3 @@ export function normalizeRecordPrintStyleId(raw) {
 export function getRecordPrintStyle(styleId) {
   return STYLE_BY_ID[normalizeRecordPrintStyleId(styleId)] || warm
 }
-
-export function getRecordPrintStyleCssVars(styleId) {
-  return getRecordPrintStyle(styleId).cssVars
-}

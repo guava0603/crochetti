@@ -54,7 +54,13 @@ const router = createRouter({
       path: '/project/:project_id/download-design',
       name: 'project-download-design',
       component: () => import('../views/DownloadDesignView.vue'),
-      meta: { bannerTitleKey: 'designPrint.title', requiresAuth: true, footer: 'bar' },
+      meta: {
+        bannerOverlay: true,
+        bannerTransparent: true,
+        bannerVariant: 'glass',
+        requiresAuth: true,
+        footer: 'bar'
+      },
     },
     {
       path: '/project/:project_id/edit',
