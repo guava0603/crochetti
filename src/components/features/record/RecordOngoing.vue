@@ -45,8 +45,14 @@
                   </div>
                 </div>
 
+                <!-- 以圖片替代: the picture instead of the table; progress only via 完成此部位. -->
+                <ComponentTableImage
+                  v-if="isTableImageMode(item)"
+                  :src="getTableImageUrl(item)"
+                  :name="getComponentLabel(item, index)"
+                />
                 <CrochetRecordingTable
-                  v-if="isRecordableComponent(item)"
+                  v-else-if="isRecordableComponent(item)"
                   :ref="setComponentTableRef(index)"
                   :model-value="item.content.row_list"
                   :row-groups="Array.isArray(item?.content?.row_groups) ? item.content.row_groups : []"
@@ -77,6 +83,12 @@
                 >
                   {{ $t('record.finishThisComponent') }}
                 </button>
+
+                <!-- 針法備註: the table's numbered notes, at the bottom of the card. -->
+                <RowNoteList
+                  v-if="isRecordableComponent(item) && !isTableImageMode(item)"
+                  :rows="item.content.row_list"
+                />
               </div>
             </div>
           </template>
@@ -124,9 +136,13 @@ import {
   findRowWithRepeated,
   getLastEndAtForComponent,
   getComponentIsCompleted,
+  areAllComponentsCompleted,
   getComponentProgressPercent
 } from '@/utils/recordProgressGenerate.js'
 import CrochetRecordingTable from '@/components/features/crochet-editor/CrochetTable/RecordingTable.vue'
+import RowNoteList from '@/components/shared/row-note/RowNoteList.vue'
+import ComponentTableImage from '@/components/features/project/component-card/ComponentTableImage.vue'
+import { getTableImageUrl, isTableImageMode } from '@/utils/componentTableImage'
 import CarouselWithDot from '@/components/shared/carousel/CarouselWithDot.vue'
 import { scrollElementToCenterY, scrollPageToStartY } from '@/utils/recordScroll'
 import ComponentCardStitch from '@/components/features/project/component-card/Stitch.vue'
@@ -715,15 +731,33 @@ const findNextIncompleteComponentIndex = (fromIndex) => {
   for (let step = 1; step <= len; step += 1) {
     const idx = (start + step) % len
     const c = list[idx]
-    if (c && c.is_completed !== true) return idx
+    // A part already on its last stitch counts as done even without the 完成 flag.
+    if (c && !getComponentIsCompleted(c)) return idx
   }
 
   return null
 }
 
+let finishingRecord = false
+
+// Finish the whole record (all parts done). Runs once at a time: the last-stitch flow and
+// the all-parts check can both reach it.
 const finishRecordAndNavigate = async () => {
   if (!currentUser.value || !currentRecord.value) return
+  if (finishingRecord) return
+  finishingRecord = true
+  try {
+    await finishRecordAndNavigateOnce()
+  } finally {
+    finishingRecord = false
+  }
+}
 
+const finishRecordAndNavigateOnce = async () => {
+  // Parts that reached their last stitch are finished too.
+  for (const c of currentRecord.value.component_list || []) {
+    if (c && c.is_completed !== true && getComponentIsCompleted(c)) c.is_completed = true
+  }
   currentRecord.value.is_completed = true
   selectedComponentIndex.value = 0
   currentRecord.value.last_selected_component_index = 0
@@ -911,8 +945,11 @@ const handleUpdateEndAt = async (componentId, rowIndex, crochetCount) => {
   const willAutoFinishComponent =
     Number(last?.row_index) === Number(rowIndex) &&
     Number(last?.crochet_count) === Number(safeCrochetCount)
+  // Every part is now done: the whole record finishes right away.
+  const willFinishRecord =
+    !willAutoFinishComponent && areAllComponentsCompleted(currentRecord.value?.component_list)
 
-  if (isRecording.value && didChangeEndAt && !willAutoFinishComponent) {
+  if (isRecording.value && didChangeEndAt && !willAutoFinishComponent && !willFinishRecord) {
     const wantStop = await openConfirmation({
       type: {
         id: 'stopRecordingAfterEndAtChange',
@@ -934,7 +971,10 @@ const handleUpdateEndAt = async (componentId, rowIndex, crochetCount) => {
   // Last stitch of the last row: advance to next component or finish record.
   if (willAutoFinishComponent) {
     await handleFinishComponent()
+    return
   }
+
+  if (willFinishRecord) await finishRecordAndNavigate()
 }
 
 const getComponentProgress = (cIndex) => {

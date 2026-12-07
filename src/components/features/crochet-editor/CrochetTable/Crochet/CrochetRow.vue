@@ -21,6 +21,7 @@
             ref="crochetDisplayRef"
             :table-type="tableType"
             :stitch-node-list="props.row.content.stitch_node_list"
+            :note-list="props.row.note_list || []"
             @update:stitchNodeList="handleUpdateContent"
             @selection-change="handleDisplaySelectionChange"
           />

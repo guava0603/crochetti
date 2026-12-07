@@ -31,7 +31,7 @@ defineOptions({
   name: 'ComponentCardRelatedComponentsSection'
 })
 
-const props = defineProps({
+defineProps({
   isEditing: {
     type: Boolean,
     default: false

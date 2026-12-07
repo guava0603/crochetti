@@ -7,7 +7,26 @@
       :title="t('common.rows')"
       required
     >
+      <!-- 以圖片替代: one picture instead of the table (the rows stay, hidden). -->
+      <label class="use-image-option">
+        <input
+          type="checkbox"
+          class="use-image-option__input"
+          :checked="useImage"
+          @change="emit('update:useImage', $event.target.checked)"
+        />
+        <span>{{ t('crochetTable.image.useImage') }}</span>
+      </label>
+
+      <ComponentTableImageInput
+        v-if="useImage"
+        :model-value="imageUrl"
+        :component-id="componentId"
+        :name="componentName"
+        @update:model-value="(v) => emit('update:imageUrl', v)"
+      />
       <EditingTable
+        v-else
         v-model="rowListModel"
         v-model:row-groups="rowGroupsModel"
         :verify-row-counts="verifyRowCounts"
@@ -27,7 +46,9 @@
     kind="slot"
     :show-header="false"
   >
+    <ComponentTableImage v-if="useImage" :src="imageUrl" :name="componentName" />
     <FixTable
+      v-else
       :model-value="rowListModel"
       :row-groups="rowGroupsModel"
     />
@@ -41,6 +62,8 @@ import HelpIconButton from '@/components/shared/help/HelpIconButton.vue'
 import FormSubsection from '@/components/features/add-project/form/FormSubsection.vue'
 import EditingTable from '@/components/features/crochet-editor/CrochetTable/EditingTable.vue'
 import FixTable from '@/components/features/crochet-editor/CrochetTable/FixTable.vue'
+import ComponentTableImage from './ComponentTableImage.vue'
+import ComponentTableImageInput from './ComponentTableImageInput.vue'
 
 const { t } = useI18n({ useScope: 'global' })
 
@@ -53,10 +76,15 @@ const props = defineProps({
   rowGroups: { type: Array, default: () => [] },
   isEditing: { type: Boolean, default: false },
   // False for cast-on 其他: no green / yellow / red row-count colors.
-  verifyRowCounts: { type: Boolean, default: true }
+  verifyRowCounts: { type: Boolean, default: true },
+  // 以圖片替代: show one picture instead of the table.
+  useImage: { type: Boolean, default: false },
+  imageUrl: { type: String, default: '' },
+  componentId: { type: String, default: '' },
+  componentName: { type: String, default: '' }
 })
 
-const emit = defineEmits(['update:modelValue', 'update:rowGroups'])
+const emit = defineEmits(['update:modelValue', 'update:rowGroups', 'update:useImage', 'update:imageUrl'])
 
 const isEditing = computed(() => props.isEditing)
 
@@ -78,3 +106,24 @@ const rowGroupsModel = computed({
   }
 })
 </script>
+
+<style scoped>
+.use-image-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--color-font-option);
+  cursor: pointer;
+  user-select: none;
+}
+
+.use-image-option__input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--color-icon-add);
+  cursor: pointer;
+}
+</style>

@@ -10,7 +10,7 @@
     <p class="modal-hint">{{ t('print.settingsHint') }}</p>
 
     <ul class="section-list">
-      <li v-if="showGoToProject" class="section-item section-item--action">
+      <li v-if="showGoToProject && !editableKeys" class="section-item section-item--action">
         <button type="button" class="modal-nav-action" @click="handleGoToProject">
           {{ t('record.goToProject') }}
         </button>
@@ -100,6 +100,11 @@ const props = defineProps({
   projectId: {
     type: String,
     default: ''
+  },
+  // Only these sections are offered (others keep their values); null = all of them.
+  editableKeys: {
+    type: Array,
+    default: null
   }
 })
 
@@ -132,9 +137,11 @@ const PRINT_SECTION_OPTION_ORDER = Object.freeze([
   'textInfo'
 ])
 
-const sectionOptions = computed(() =>
-  buildSectionOptions(allowedKeys.value)
-)
+const sectionOptions = computed(() => {
+  const editable = Array.isArray(props.editableKeys) ? new Set(props.editableKeys) : null
+  const keys = editable ? allowedKeys.value.filter((key) => editable.has(key)) : allowedKeys.value
+  return buildSectionOptions(keys)
+})
 
 function buildSectionOptions(keys) {
   const removed = new Set(TEXT_INFO_CHILD_KEYS)

@@ -1,6 +1,7 @@
 <template>
   <div class="row-actions-display">
     <template v-for="(stitchNode, nIndex) in stitchNodeList" :key="nIndex">
+      <RowNoteIcon v-for="note in notesAt(nIndex)" :key="note.id" :note="note" :number="noteNumber(note)" :mode="noteMode" />
       <CrochetNode
         :table-type="tableType"
         :node="stitchNode"
@@ -10,6 +11,7 @@
       />
       <span v-if="nIndex < stitchNodeList.length - 1" class="separator">, </span>
     </template>
+    <RowNoteIcon v-for="note in notesAt(stitchNodeList.length)" :key="note.id" :note="note" :number="noteNumber(note)" :mode="noteMode" />
   </div>
 </template>
 
@@ -20,6 +22,8 @@ import { crochetValidate } from '@/utils/crochetValidate.js'
 import { calculateConsumeGenerate } from '@/utils/calculateConsumeGenerate.js'
 import { calculateConsumeGenerateCore } from '@/utils/crochetStatsCore.js'
 import CrochetNode from './CrochetNode.vue'
+import RowNoteIcon from '@/components/shared/row-note/RowNoteIcon.vue'
+import { groupRowNotesByIndex } from '@/utils/rowNotes'
 import { useSelfDefinedStitchesContext } from '@/composables/selfDefinedStitchesContext'
 
 const props = defineProps({
@@ -30,8 +34,22 @@ const props = defineProps({
   stitchNodeList: {
     type: Array,
     required: true
+  },
+  // The row's 備註: [{ id, text, index }], drawn as tiny icons between the stitches.
+  noteList: {
+    type: Array,
+    default: () => []
   }
 })
+
+const notesByIndex = computed(() => groupRowNotesByIndex(props.noteList, props.stitchNodeList.length))
+const notesAt = (i) => notesByIndex.value.get(i) || []
+
+// Numbers come from the table (the whole part); the edit table's icons only mark the spot,
+// the read-only ones jump to the note's text at the bottom of the card.
+const rowNoteNumbers = inject('rowNoteNumbers', null)
+const noteNumber = (note) => unref(rowNoteNumbers)?.get?.(note.id) ?? null
+const noteMode = computed(() => (props.tableType === 'edit' ? 'passive' : 'jump'))
 
 const emit = defineEmits([
   'update:stitchNodeList',

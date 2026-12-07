@@ -86,6 +86,7 @@
       :source-images="sourceImageUrls"
       :available-keys="availableSectionKeys"
       :project-id="projectId"
+      :editable-keys="editablePrintSections"
       @save="applySettings"
       @go-to-project="goToProject"
     />
@@ -107,7 +108,7 @@ import {
   getRecordPrintStyle,
   RECORD_PRINT_STYLES
 } from '@/constants/recordPrintStyles'
-import { isFeatureEnabled } from '@/constants/featureFlags'
+import { RECORD_PRINT_EDITABLE_SECTIONS, isFeatureEnabled } from '@/constants/featureFlags'
 import RecordPrintSettingsModal from '@/components/modals/record/RecordPrintSettingsModal.vue'
 import { provideRecordContext } from '@/composables/recordContext'
 import { useAppBanner } from '@/composables/appBanner'
@@ -157,6 +158,7 @@ const printSettings = ref(loadStoredPrintSettings(recordId.value))
 
 const showPrintStylePicker = computed(() => isFeatureEnabled('recordPrintStylePicker'))
 const showPrintSettingsButton = isFeatureEnabled('recordPrintSettingsButton')
+const editablePrintSections = RECORD_PRINT_EDITABLE_SECTIONS ? [...RECORD_PRINT_EDITABLE_SECTIONS] : null
 
 const printStyleId = computed({
   get: () => printSettings.value.printStyle,

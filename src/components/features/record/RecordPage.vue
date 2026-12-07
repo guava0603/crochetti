@@ -241,6 +241,7 @@ const moreMenuSections = computed(() => {
       {
         action: 'shareCompletedResultImage',
         label: t('record.shareCompletedResultImage'),
+        iconSrc: '027__download',
         disabled: !recordData.value || recordLoading.value,
         onSelect: goPrintRecord
       },
@@ -254,12 +255,14 @@ const moreMenuSections = computed(() => {
       {
         action: 'addRecordFeedback',
         label: t('record.addRecordFeedback'),
+        iconSrc: '029__cloud_download',
         disabled: !recordData.value || recordLoading.value || savingResult.value,
         onSelect: openRecordFeedbackModal
       },
       {
         action: 'details',
         label: t('record.recordDetails'),
+        iconSrc: '116__order form',
         disabled: !recordData.value,
         onSelect: goTimeSlots
       }

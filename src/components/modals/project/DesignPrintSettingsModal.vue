@@ -19,7 +19,7 @@
       </div>
     </section>
 
-    <ul class="section-list">
+    <ul v-if="sectionOptions.length" class="section-list">
       <li v-for="item in sectionOptions" :key="item.key" class="section-item">
         <div class="modal-section-row">
           <span class="modal-section-row__label">{{ item.label }}</span>
@@ -97,10 +97,11 @@ const draftExtraImages = reactive(normalizeExtraImagesSettings(props.extraImages
 
 const sourceImages = computed(() => normalizeSourceImageUrls(props.sourceImages))
 
+// Only sections this design has data for (圖片 only with images, 材料 only with materials…).
+// An empty list means none: it must not fall back to showing every toggle.
 const allowedKeys = computed(() => {
-  const list = Array.isArray(props.availableKeys) ? props.availableKeys : []
-  if (!list.length) return [...DESIGN_PRINT_SECTION_KEYS]
-  const allowed = new Set(list)
+  if (!Array.isArray(props.availableKeys)) return [...DESIGN_PRINT_SECTION_KEYS]
+  const allowed = new Set(props.availableKeys)
   return DESIGN_PRINT_SECTION_KEYS.filter((key) => allowed.has(key))
 })
 

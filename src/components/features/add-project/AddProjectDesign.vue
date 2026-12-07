@@ -92,6 +92,7 @@ import {
 } from '@/utils/componentTypes'
 import { ensureComponentNotesArray } from '@/utils/componentCardNotes'
 import { shouldVerifyRowCounts } from '@/utils/componentCastOn'
+import { clearTablesOfImageParts, getTableImageUrl, isTableImageMode } from '@/utils/componentTableImage'
 
 const { t } = useI18n({ useScope: 'global' })
 
@@ -393,6 +394,8 @@ function findEmptyRowsAfterTrim(componentList) {
     const component = list[cIndex]
     const isPart = isComponentType(component?.type)
     if (!isPart) continue
+    // 以圖片替代: the (hidden) rows are not checked.
+    if (isTableImageMode(component)) continue
 
     const rowListRaw = component?.content?.row_list
     const rowList = trimTrailingEmptyRows(rowListRaw)
@@ -443,6 +446,7 @@ const hasAnyCrochetRow = computed(() => {
   return list.some((c) => {
     const isPart = isComponentType(c?.type)
     if (!isPart) return false
+    if (isTableImageMode(c)) return Boolean(getTableImageUrl(c))
     const rowList = c?.content?.row_list
     if (!Array.isArray(rowList) || rowList.length === 0) return false
     return rowList.some(rowHasCrochetContent)
@@ -465,10 +469,17 @@ const firstEmptyComponentNameIndex = computed(() => {
 
 const hasEmptyComponentName = computed(() => firstEmptyComponentNameIndex.value >= 0)
 
+// 以圖片替代 is checked but no picture uploaded yet.
+const firstMissingTableImageIndex = computed(() => {
+  const list = Array.isArray(projectData.value.component_list) ? projectData.value.component_list : []
+  return list.findIndex((c) => isComponentType(c?.type) && isTableImageMode(c) && !getTableImageUrl(c))
+})
+
 const canSubmit = computed(() => {
   if (loading.value) return false
   if (!Array.isArray(projectData.value.component_list) || projectData.value.component_list.length === 0) return false
   if (hasEmptyComponentName.value) return false
+  if (firstMissingTableImageIndex.value >= 0) return false
   if (!hasAnyCrochetRow.value) return false
   return !hasEmptyCrochetRow.value
 })
@@ -483,6 +494,8 @@ function findUnexpectedGenerateRows(componentList) {
     if (!isPart) continue
     // Cast-on 其他: rows are not checked against the previous row.
     if (!shouldVerifyRowCounts(component)) continue
+    // 以圖片替代: no table to check.
+    if (isTableImageMode(component)) continue
 
     const rowList = Array.isArray(component?.content?.row_list)
       ? component.content.row_list
@@ -598,6 +611,13 @@ const handleSubmit = async () => {
     return
   }
 
+  if (firstMissingTableImageIndex.value >= 0) {
+    const part = projectData.value.component_list[firstMissingTableImageIndex.value]
+    const name = String(part?.name || '').trim() || String(firstMissingTableImageIndex.value + 1)
+    openError({ title: t('common.error'), message: t('addProject.design.errors.tableImageRequired', { name }) })
+    return
+  }
+
   if (!hasAnyCrochetRow.value) {
     openError({ title: t('common.error'), message: t('addProject.design.errors.atLeastOneRow') })
     return
@@ -633,7 +653,12 @@ const handleSubmit = async () => {
 
     // Ensure saved projects never include trailing placeholder rows.
     trimTrailingEmptyRowsInPlace(projectData.value.component_list)
-  emit('submit', projectData.value)
+  // 以圖片替代 parts save without the rows hidden behind the picture. Done on a copy, so the
+  // form keeps them if the save fails and the user goes back to the table.
+  emit('submit', {
+    ...projectData.value,
+    component_list: clearTablesOfImageParts(projectData.value.component_list)
+  })
 }
 
 // Add at least one component by default if none exist

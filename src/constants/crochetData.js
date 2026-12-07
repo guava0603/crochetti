@@ -177,13 +177,6 @@ export const getStitchDisplayText = (stitch, crochetLang = CROCHET_LANG.symbol_j
 const STITCH_KEY_PREFIX = 'crochet.stitches.'
 const STITCH_VARIANT_REGEX = /^crochet\.stitches\.(increase|decrease)\.(.+)$/
 
-export const getBaseStitchNameKey = (nameKey) => {
-  if (typeof nameKey !== 'string') return nameKey
-  const match = nameKey.match(STITCH_VARIANT_REGEX)
-  if (!match) return nameKey
-  return `${STITCH_KEY_PREFIX}${match[2]}`
-}
-
 export const getBaseStitchIdFromNameKey = (nameKey) => {
   if (typeof nameKey !== 'string') return null
   const variantMatch = nameKey.match(STITCH_VARIANT_REGEX)
@@ -208,8 +201,6 @@ export const getStitchGroup = (stitch) => {
 export const BasicStitchGeneral = BasicStitch.filter(
   (s) => getStitchGroup(s) === 'general' && s?.index !== 16
 )
-export const BasicStitchIncrease = BasicStitch.filter((s) => getStitchGroup(s) === 'increase')
-export const BasicStitchDecrease = BasicStitch.filter((s) => getStitchGroup(s) === 'decrease')
 
 // Get increase/decrease variant stitch index for a given stitch_id.
 // - If the selected stitch is already an increase/decrease, we first resolve its base stitch.
@@ -252,16 +243,6 @@ export const CastOn = [
 
 export const CAST_ON_OTHER_INDEX = 4
 
-// Localized display helpers (keep data pure; callers provide `t` from vue-i18n)
-export const getStitchDisplayName = (stitch, t) => {
-  if (!stitch) return ''
-  if (typeof t === 'function' && stitch.nameKey) {
-    const value = t(stitch.nameKey)
-    if (value && value !== stitch.nameKey) return value
-  }
-  return ''
-}
-
 export const getCastOnDisplayName = (castOn, t) => {
   if (!castOn) return ''
   if (typeof t === 'function' && castOn.nameKey) {
@@ -271,25 +252,8 @@ export const getCastOnDisplayName = (castOn, t) => {
   return ''
 }
 
-// Helper functions to get data by index or name
-export const getCrochetByIndex = (index) => {
-  return BasicStitch.find(item => item.index === index)
-}
-
-export const getCrochetByName = (name) => {
-  return BasicStitch.find(item => item.nameKey === name)
-}
-
-export const getCrochetBySymbol = (symbol) => {
-  return BasicStitch.find(item => item.symbol_jp === symbol)
-}
-
 export const getCastOnByIndex = (index) => {
   return CastOn.find(item => item.index === index)
-}
-
-export const getCastOnByName = (name) => {
-  return CastOn.find(item => item.nameKey === name)
 }
 
 // Helper functions to create new data structures
@@ -318,31 +282,6 @@ export const createSimpleStitch = (stitchId, position = '', stitchLookup = Basic
 }
 
 /**
- * 創建一個 Bundle 節點
- * @param {Array} bundle - SimpleStitch 陣列
- * @param {number} consume - 消耗針數
- * @param {number} count - 數量
- * @param {string} label - 選填的標籤
- * @returns {object} Bundle 物件
- */
-export const createBundle = (bundle = [], consume = 1, count = 1, label = null, stitchLookup = BasicStitch) => {
-  const lookup = stitchLookup || BasicStitch
-  const totalGenerate = calculateConsumeGenerateCore(bundle, 1, lookup).generate
-
-  const node = {
-    type: 'bundle',
-    bundle,
-    consume,
-    generate: totalGenerate,
-    count
-  }
-  if (label) {
-    node.label = label
-  }
-  return node
-}
-
-/**
  * 創建一個 RopeBundle 節點（繩束）
  * @param {number} chainCount - 鎖針數量 (1-99)
  * @returns {object} RopeBundle 物件
@@ -354,38 +293,6 @@ export const createRope = (chainCount) => {
     chain_count: safe,
     count: 1
   }
-}
-
-/**
- * 創建一個 Row
- * @param {number} rowIndex - 行索引
- * @param {Array} stitchNodeList - StitchNode 陣列
- * @returns {object} Row 物件
- */
-export const createRow = (rowIndex, stitchNodeList = []) => {
-  return {
-    row_index: rowIndex,
-    content: {
-      stitch_node_list: stitchNodeList,
-      generate: 0,
-      consume: 0
-    },
-    count: 1
-  }
-}
-
-/**
- * 計算並更新 Row 的 consume 和 generate
- * NOTE: This function is kept for backward compatibility and validation purposes.
- * In the current architecture, CrochetDisplay.vue is responsible for calculating
- * generate and consume values when modifying stitch_node_list. This function should
- * only be used to validate or update values that have already been calculated by CrochetDisplay.
- * @param {object} row - Row 物件
- */
-export const updateRowStats = (row) => {
-  const stats = calculateConsumeGenerateCore(row?.content?.stitch_node_list || [], 1, BasicStitch)
-  row.content.consume = stats.consume
-  row.content.generate = stats.generate
 }
 
 // Display helpers

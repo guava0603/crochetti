@@ -61,6 +61,7 @@
 				:active-row="activeRow"
 				:is-selecting-multiple-rows="isSelectingMultipleRows"
 				:row-copy="activeRowCopy"
+				:row-notes="activeRowNotes"
 				:has-crochet-draft="hasCrochetDraft"
 				:group-index="activeGroupKey"
 				:group-start-row-index="activeGroupStartRowIndex"
@@ -98,6 +99,7 @@ import { buildStitchLookup } from '@/utils/calculateConsumeGenerate.js'
 import { calculateConsumeGenerateCore } from '@/utils/crochetStatsCore.js'
 import { useSelfDefinedStitchesContext } from '@/composables/selfDefinedStitchesContext'
 import { openConfirmation } from '@/services/ui/confirmation'
+import { getRowNotes, normalizeRowNotes, numberRowNotes } from '@/utils/rowNotes'
 
 const { t } = useI18n({ useScope: 'global' })
 
@@ -310,6 +312,8 @@ const editingRowIndex = ref(undefined)
 // Real project data stays untouched until the row is confirmed.
 const draftRowIndex = ref(null)
 const draftRootStitchNodeList = ref(null)
+// 備註 of the draft row ([{ id, text, index }]); null = the saved row's.
+const draftNoteList = ref(null)
 const isCommittingDraft = ref(false)
 
 const hasCrochetDraft = computed(() => {
@@ -330,6 +334,7 @@ const confirmDiscardCrochetDraft = async () => {
 const clearDraft = () => {
 	draftRowIndex.value = null
 	draftRootStitchNodeList.value = null
+	draftNoteList.value = null
 }
 
 const isSelectingMultipleRows = ref(false)
@@ -570,6 +575,28 @@ const getActiveRowRootListForSelection = () => {
 
 const activeRowCopy = computed(() => getActiveRowRootListForSelection())
 
+// 備註 numbers (1…n in this part), counting the keypad's unsaved notes of the edited row.
+provide('rowNoteNumbers', computed(() => {
+	const rows = Array.isArray(internalRows.value) ? internalRows.value : []
+	if (!hasCrochetDraft.value || !Array.isArray(draftNoteList.value)) return numberRowNotes(rows)
+	return numberRowNotes(rows.map((r) => (
+		r?.row_index === draftRowIndex.value
+			? {
+				...r,
+				note_list: draftNoteList.value,
+				content: { ...(r.content || {}), stitch_node_list: draftRootStitchNodeList.value }
+			}
+			: r
+	)))
+}))
+
+const activeRowNotes = computed(() => {
+	if (hasCrochetDraft.value && editingRowIndex.value === draftRowIndex.value && Array.isArray(draftNoteList.value)) {
+		return draftNoteList.value
+	}
+	return getRowNotes(activeRow.value)
+})
+
 // The keypad (EditCrochet) always reports the whole row: { list, replaceWholeRow: true }, or null to discard.
 const handleDraftPatternChange = (payload) => {
 	if (editingRowIndex.value === undefined) return
@@ -583,6 +610,7 @@ const handleDraftPatternChange = (payload) => {
 
 	draftRowIndex.value = editingRowIndex.value
 	draftRootStitchNodeList.value = JSON.parse(JSON.stringify(nextList))
+	if (Array.isArray(payload?.notes)) draftNoteList.value = JSON.parse(JSON.stringify(payload.notes))
 }
 
 const scrollToEditingRow = async (rowIndex) => {
@@ -993,7 +1021,10 @@ const handleEditCrochetConfirm = (changes) => {
 		typeof rowRef.setStitchNodeList === 'function'
 	) {
 		isCommittingDraft.value = true
+		const committedRowIndex = draftRowIndex.value
+		const committedNotes = Array.isArray(draftNoteList.value) ? draftNoteList.value : null
 		rowRef.setStitchNodeList(draftRootStitchNodeList.value)
+		if (committedNotes) setRowNotes(committedRowIndex, committedNotes)
 		clearDraft()
 		isCommittingDraft.value = false
 	}
@@ -1011,6 +1042,17 @@ const handleEditCrochetCancel = () => {
 		rowRef.clearSelection()
 	}
 	handleBlurRow()
+}
+
+// Save the 備註 on the row itself (row.note_list), clamped to its stitches.
+const setRowNotes = (rowIndex, notes) => {
+	const row = internalRows.value.find((r) => r.row_index === rowIndex)
+	if (!row) return
+	const count = Array.isArray(row?.content?.stitch_node_list) ? row.content.stitch_node_list.length : null
+	const next = normalizeRowNotes(notes, count)
+	if (next.length) row.note_list = next
+	else delete row.note_list
+	emitUpdate()
 }
 
 const handleUpdateRow = (rowIndex, updatedRow) => {
@@ -1085,6 +1127,7 @@ const handleCopyRow = (rowIndex) => {
 	const newRow = {
 		row_index: 0,
 		count: rowToCopy.count,
+		...(rowToCopy.note_list?.length ? { note_list: JSON.parse(JSON.stringify(rowToCopy.note_list)) } : {}),
 		content: {
 			stitch_node_list: JSON.parse(JSON.stringify(rowToCopy.content.stitch_node_list)),
 			generate: rowToCopy.content.generate,
@@ -1128,6 +1171,7 @@ const handleCopyGroup = (groupIndex) => {
 			row_index: 0,
 			count: r?.count || 1,
 			group_index: nextGroupIndex,
+			...(r?.note_list?.length ? { note_list: JSON.parse(JSON.stringify(r.note_list)) } : {}),
 			content: {
 				stitch_node_list: JSON.parse(JSON.stringify(r?.content?.stitch_node_list || [])),
 				generate: r?.content?.generate || 0,
@@ -1182,7 +1226,8 @@ const handleAddRow = async () => {
 	internalRows.value.push(newRow)
 	recalculateAllRowIndices()
 	emitUpdate()
-	editingRowIndex.value = newRow.row_index
+	// Open the new row straight in the stitch keypad, as if its stitch cell had been tapped.
+	await handleEditRow(newRow.row_index)
 }
 
 const visibleRows = computed(() => {
@@ -1203,6 +1248,7 @@ const visibleRows = computed(() => {
 			const content = r.content || {}
 			return {
 				...r,
+				...(Array.isArray(draftNoteList.value) ? { note_list: draftNoteList.value } : {}),
 				content: {
 					...content,
 					stitch_node_list: draftRootStitchNodeList.value,

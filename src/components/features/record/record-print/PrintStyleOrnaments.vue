@@ -19,7 +19,7 @@
 <script setup>
 import { computed } from 'vue'
 
-const props = defineProps({
+defineProps({
   styleId: { type: String, default: 'warm' }
 })
 

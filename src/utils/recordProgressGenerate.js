@@ -1,4 +1,5 @@
 import { createSelection, isInSelection } from '@/constants/selection'
+import { isTableImageMode } from '@/utils/componentTableImage'
 
 export const clampCrochetCount = (crochetCount, baseGenerate) => {
   let cc = Number(crochetCount ?? 0)
@@ -198,6 +199,8 @@ export const getLastEndAtForComponent = (component) => {
 
 export const getComponentProgressPercent = (component) => {
   if (component?.is_completed === true) return 100
+  // 以圖片替代: no table, no position; only 完成此部位 moves it (0% → 100%).
+  if (isTableImageMode(component)) return 0
   if (!component?.end_at) return 0
 
   const totalGenerates = getComponentTotalGeneratesExpanded(component)
@@ -215,6 +218,7 @@ export const getComponentProgressPercent = (component) => {
 
 export const getComponentIsCompleted = (component) => {
   if (component?.is_completed === true) return true
+  if (isTableImageMode(component)) return false
   if (!component?.end_at) return false
 
   const totalGenerates = getComponentTotalGeneratesExpanded(component)
@@ -228,6 +232,12 @@ export const getComponentIsCompleted = (component) => {
 
   const currentGenerated = Math.min(totalGenerates, Math.max(0, Number(before || 0) + Number(within || 0)))
   return currentGenerated >= totalGenerates
+}
+
+/** Every part of the record is done (by its 完成 flag or by sitting on its last stitch). */
+export const areAllComponentsCompleted = (componentList) => {
+  const list = Array.isArray(componentList) ? componentList : []
+  return list.length > 0 && list.every((c) => getComponentIsCompleted(c))
 }
 
 export const getRecordProgressPercent = (record) => {

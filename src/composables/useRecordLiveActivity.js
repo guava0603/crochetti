@@ -1,5 +1,6 @@
 import { computed, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { isTableImageMode } from '@/utils/componentTableImage'
 
 import { auth } from '@/firebaseConfig'
 import { DEFAULT_STATUS_ID, originalStatuses } from '@/constants/status'
@@ -58,7 +59,9 @@ export function useRecordLiveActivity() {
     const selected = list[safeIdx] || null
 
     let positionText = ''
-    if (selected?.is_completed) positionText = t('record.completed')
+    // 以圖片替代: no table, so no position line on the lock screen (the widget drops empty parts).
+    if (isTableImageMode(selected)) positionText = ''
+    else if (selected?.is_completed) positionText = t('record.completed')
     else if (selected?.end_at?.row_index != null) positionText = t('record.liveActivityRow', { row: selected.end_at.row_index })
     else if (selected) positionText = t('record.notStartedYet')
 

@@ -53,7 +53,7 @@ service firebase.storage {
     match /component-images/{componentId}/{fileName} {
       allow read: if signedIn();
       allow write: if signedIn()
-        && isImageUpload(25 * 1024 * 1024);
+        && isImageUpload(10 * 1024 * 1024);
     }
 
     // User avatar images.

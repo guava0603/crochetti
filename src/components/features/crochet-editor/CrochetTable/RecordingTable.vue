@@ -59,6 +59,7 @@ import BottomToolbar from '@/components/features/crochet-editor/BottomToolbar/Bo
 import SetSelectionPosition from '@/components/features/crochet-editor/BottomToolbar/SetSelectionPosition.vue'
 import ButtonTranslate from '@/components/shared/buttons/svg/ButtonTranslate.vue'
 import { hasStitchData, isRowContainerGroupedStart } from '@/utils/crochetTable.js'
+import { numberRowNotes } from '@/utils/rowNotes'
 import { openConfirmation } from '@/services/ui/confirmation'
 
 const { t } = useI18n({ useScope: 'global' })
@@ -144,6 +145,9 @@ if (props.showZhRepeatOverride !== null && props.showZhRepeatOverride !== undefi
 	provide('showZhRepeatOverride', props.showZhRepeatOverride)
 }
 if (props.stitchLookup) provide('stitchLookup', props.stitchLookup)
+
+// 備註 numbers (1…n in this part) for the note icons in the rows.
+provide('rowNoteNumbers', computed(() => numberRowNotes(props.modelValue)))
 
 const emit = defineEmits(['update-end-at', 'revert-selection'])
 

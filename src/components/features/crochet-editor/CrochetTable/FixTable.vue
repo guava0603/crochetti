@@ -39,6 +39,7 @@ import { useI18n } from 'vue-i18n'
 import CrochetRow from './Crochet/CrochetRow.vue'
 import ButtonTranslate from '@/components/shared/buttons/svg/ButtonTranslate.vue'
 import { hasStitchData, isRowContainerGroupedStart } from '@/utils/crochetTable.js'
+import { numberRowNotes } from '@/utils/rowNotes'
 
 const { t } = useI18n({ useScope: 'global' })
 
@@ -103,6 +104,9 @@ if (props.showZhRepeatOverride !== null && props.showZhRepeatOverride !== undefi
 	provide('showZhRepeatOverride', props.showZhRepeatOverride)
 }
 if (props.stitchLookup) provide('stitchLookup', props.stitchLookup)
+
+// 備註 numbers (1…n in this part) for the note icons in the rows.
+provide('rowNoteNumbers', computed(() => numberRowNotes(props.modelValue)))
 
 const type = 'view'
 

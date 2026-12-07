@@ -9,6 +9,8 @@
             :row-list="draftRow"
             :active-path="containerPath"
             :caret="caret"
+            :notes="draftNotes"
+            @edit-note="openNoteEditor"
             @pick="handlePreviewPick"
             @update-count="handleUpdateCount"
           />
@@ -61,6 +63,9 @@
           :disable-rope="isInBundle"
           :enable-wizard="enableWizard"
           :enable-self-defined-stitches="enableSelfDefinedStitches"
+          show-note-button
+          :note-disabled="isInContainer"
+          @note-click="openNewNote"
           @add-crochet="handleAddCrochet"
           @add-crochet-count="openStitchCountPicker"
           @add-rope="handleAddRope"
@@ -76,6 +81,14 @@
         :max="999"
         @save="handleStitchCountPicked"
         @close="pendingCountStitch = null"
+      />
+
+      <!-- 備註: add one at the caret, or edit / delete a tapped one. -->
+      <RowNoteEditModal
+        v-model:show="noteModalOpen"
+        :text="noteEditing?.text || ''"
+        @save="handleNoteSave"
+        @delete="handleNoteDelete"
       />
     </div>
   </div>
@@ -94,6 +107,17 @@ import KeypadPreview from '@/components/features/crochet-editor/BottomToolbar/Ke
 import KeypadCaretButton from '@/components/features/crochet-editor/BottomToolbar/KeypadCaretButton.vue'
 import ThinIconButton from '@/components/shared/buttons/ThinIconButton.vue'
 import InputNumber from '@/components/shared/inputs/InputNumber.vue'
+import RowNoteEditModal from '@/components/modals/crochet/RowNoteEditModal.vue'
+import { v4 as uuidv4 } from '@lukeed/uuid'
+import {
+  anchorForCaret,
+  anchorsToNotes,
+  normalizeRowNotes,
+  notesToAnchors,
+  remapAnchors,
+  stampNodeKeys,
+  stripNodeKeys
+} from '@/utils/rowNotes'
 import { BasicStitch, createSimpleStitch } from '@/constants/crochetData.js'
 import { openConfirmation } from '@/services/ui/confirmation'
 import {
@@ -147,6 +171,11 @@ const props = defineProps({
   rowCopy: {
     type: Array,
     default: () => []
+  },
+  // The row's 備註 (EditingTable's draft when one exists, otherwise the saved row's).
+  rowNotes: {
+    type: Array,
+    default: () => []
   }
 })
 
@@ -157,7 +186,11 @@ const stitchLookup = computed(() => unref(stitchLookupInjected) || BasicStitch)
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? []))
 
-const draftRow = ref(clone(props.rowCopy))
+// Top-level nodes carry a temporary key while edited, so the notes can follow them
+// (utils/rowNotes). The keys are stripped from everything sent out.
+const draftRow = ref(stampNodeKeys(clone(props.rowCopy)))
+const noteAnchors = ref(notesToAnchors(props.rowNotes, draftRow.value))
+const draftNotes = computed(() => anchorsToNotes(noteAnchors.value, draftRow.value))
 const containerPath = ref([])
 // Insertion point: index inside the current container (0…its child count).
 const caret = ref(draftRow.value.length)
@@ -167,7 +200,8 @@ const isDirty = computed(() => touched.value)
 watch(isDirty, (next) => emit('dirty-change', next), { immediate: true })
 
 const resetFromRow = () => {
-  draftRow.value = clone(props.rowCopy)
+  draftRow.value = stampNodeKeys(clone(props.rowCopy))
+  noteAnchors.value = notesToAnchors(props.rowNotes, draftRow.value)
   containerPath.value = []
   caret.value = draftRow.value.length
   touched.value = false
@@ -177,11 +211,29 @@ const resetFromRow = () => {
 watch(
   () => props.rowCopy,
   (next) => {
-    if (JSON.stringify(next ?? []) === JSON.stringify(draftRow.value)) return
+    if (JSON.stringify(next ?? []) === JSON.stringify(stripNodeKeys(draftRow.value))) return
     resetFromRow()
   },
   { deep: true }
 )
+
+watch(
+  () => props.rowNotes,
+  (next) => {
+    const incoming = normalizeRowNotes(next, draftRow.value.length)
+    if (JSON.stringify(incoming) === JSON.stringify(draftNotes.value)) return
+    noteAnchors.value = notesToAnchors(incoming, draftRow.value)
+  },
+  { deep: true }
+)
+
+const emitDraft = (root) => {
+  emit('draft-pattern-change', {
+    list: stripNodeKeys(clone(root)),
+    notes: anchorsToNotes(noteAnchors.value, root),
+    replaceWholeRow: true
+  })
+}
 
 watch(() => props.rowKey, resetFromRow)
 
@@ -198,9 +250,11 @@ const currentChildCount = computed(() => getContainerChildren(draftRow.value, co
  */
 const commit = ({ root, containerPath: nextPath, caret: nextCaret } = {}) => {
   if (Array.isArray(root)) {
+    stampNodeKeys(root)
+    noteAnchors.value = remapAnchors(noteAnchors.value, draftRow.value, root)
     draftRow.value = root
     touched.value = true
-    emit('draft-pattern-change', { list: clone(root), replaceWholeRow: true })
+    emitDraft(root)
   }
   if (Array.isArray(nextPath)) {
     containerPath.value = isValidContainerPath(draftRow.value, nextPath) ? nextPath : []
@@ -298,6 +352,48 @@ const handlePreviewPick = (nodePath) => {
   commitIfChanged(moveToContainer(draftRow.value, containerPath.value, target, stitchLookup.value))
 }
 
+// 備註 ------------------------------------------------------------------------
+const noteModalOpen = ref(false)
+// { id: null, after } for a new note at the caret, or the anchored note being edited.
+const noteEditing = ref(null)
+
+const openNewNote = () => {
+  if (isInContainer.value) return
+  noteEditing.value = { id: null, text: '', after: anchorForCaret(draftRow.value, caret.value) }
+  noteModalOpen.value = true
+}
+
+const openNoteEditor = (note) => {
+  const found = noteAnchors.value.find((a) => a.id === note?.id)
+  if (!found) return
+  noteEditing.value = { ...found }
+  noteModalOpen.value = true
+}
+
+const commitNotes = (nextAnchors) => {
+  noteAnchors.value = nextAnchors
+  touched.value = true
+  emitDraft(draftRow.value)
+}
+
+const handleNoteSave = (text) => {
+  const editing = noteEditing.value
+  if (!editing) return
+  if (editing.id) {
+    commitNotes(noteAnchors.value.map((a) => (a.id === editing.id ? { ...a, text } : a)))
+  } else {
+    commitNotes([...noteAnchors.value, { id: uuidv4(), text, after: editing.after }])
+  }
+  noteEditing.value = null
+}
+
+const handleNoteDelete = () => {
+  const editing = noteEditing.value
+  noteEditing.value = null
+  if (!editing?.id) return
+  commitNotes(noteAnchors.value.filter((a) => a.id !== editing.id))
+}
+
 const handleUpdateCount = (n) => {
   commit({ root: setContainerCount(draftRow.value, containerPath.value, n, stitchLookup.value) })
 }
@@ -315,8 +411,9 @@ const handleConfirm = async ({ close = true } = {}) => {
     return
   }
 
-  const cleaned = pruneEmptyContainers(draftRow.value, stitchLookup.value)
-  emit('draft-pattern-change', { list: cleaned, replaceWholeRow: true })
+  const cleaned = stampNodeKeys(pruneEmptyContainers(draftRow.value, stitchLookup.value))
+  noteAnchors.value = remapAnchors(noteAnchors.value, draftRow.value, cleaned)
+  emitDraft(cleaned)
   await nextTick()
   emit('confirm', { applyDraft: true })
 }
